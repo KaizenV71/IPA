@@ -4,22 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Simulasi CBT ASAS Ganjil IPA Kelas VIII</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-        },
-      },
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
     };
   </script>
   <style>
@@ -28,7 +26,6 @@
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
-    /* Custom scrollbar halus */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -44,35 +41,18 @@
       background: #94a3b8;
     }
     .fade-in {
-      animation: fadeIn 0.25s ease-out;
+      animation: fadeIn 0.22s ease-out;
     }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    /* Format pecahan fisika/matematika */
-    .frac {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      vertical-align: middle;
-      margin: 0 3px;
-      font-size: 0.9em;
-      line-height: 1.05;
-    }
-    .frac > span:first-child {
-      border-bottom: 1.5px solid currentColor;
-      padding: 0 3px 1px 3px;
-    }
-    .frac > span:last-child {
-      padding: 1px 3px 0 3px;
-    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-100 selection:text-blue-900">
 
-  <!-- ==================== MODAL KONFIRMASI / NOTIFIKASI (PENGGANTI ALERT/CONFIRM) ==================== -->
-  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+  <!-- ==================== MODAL KONFIRMASI (PENGGANTI ALERT/CONFIRM) ==================== -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
     <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-md w-full p-6 fade-in">
       <div class="flex items-start gap-3.5">
         <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-200">
@@ -89,7 +69,7 @@
         <button id="modalCancelBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition cursor-pointer">
           Batal
         </button>
-        <button id="modalConfirmBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 shadow-xs transition cursor-pointer">
+        <button id="modalConfirmBtn" type="button" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 shadow-xs transition cursor-pointer">
           Ya, Kumpulkan
         </button>
       </div>
@@ -98,14 +78,14 @@
 
   <!-- ==================== DRAWER NAVIGASI MOBILE ==================== -->
   <div id="mobileNavDrawer" class="fixed inset-0 z-40 hidden lg:hidden">
-    <div onclick="toggleMobileDrawer(false)" class="fixed inset-0 bg-slate-900/35 backdrop-blur-xs"></div>
+    <div id="mobileDrawerBackdrop" class="fixed inset-0 bg-slate-900/35 backdrop-blur-xs"></div>
     <div class="fixed right-0 top-0 bottom-0 w-80 max-w-[88vw] bg-white border-l border-slate-200 shadow-2xl flex flex-col z-10">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h3 class="font-bold text-slate-900 text-sm">Navigasi Nomor Soal</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Klik nomor untuk melompat cepat</p>
+          <p class="text-xs text-slate-500 mt-0.5">Ketuk nomor untuk berpindah</p>
         </div>
-        <button onclick="toggleMobileDrawer(false)" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100">
+        <button id="closeMobileDrawerBtn" type="button" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -115,81 +95,81 @@
     </div>
   </div>
 
-  <!-- ==================== LAYAR AWAL (PERSIAPAN UJIAN) ==================== -->
+  <!-- ==================== 1. LAYAR AWAL (SPLASH / INSTRUKSI) ==================== -->
   <section id="welcomeScreen" class="flex-1 flex items-center justify-center p-4 sm:p-6">
-    <div class="max-w-2xl w-full bg-white border border-slate-200/90 rounded-3xl shadow-sm p-6 sm:p-10 fade-in">
+    <div class="max-w-2xl w-full bg-white border border-slate-200 rounded-3xl shadow-sm p-6 sm:p-10 fade-in">
       <div class="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-slate-100">
-        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-xs font-bold tracking-wide uppercase">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-bold tracking-wide uppercase">
+          <span class="w-2 h-2 rounded-full bg-blue-600"></span>
           CBT Simulation System
         </div>
-        <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">Tahun Pelajaran 2026/2027</span>
+        <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">ASAS Ganjil 2026/2027</span>
       </div>
 
       <div class="mt-6">
-        <p class="text-sm font-semibold text-emerald-600">SMP / MTs • Kurikulum Merdeka (Fase D)</p>
+        <p class="text-sm font-bold text-blue-600">SMP / MTs • Kurikulum Merdeka (Fase D)</p>
         <h1 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
           Simulasi ASAS Ganjil<br class="hidden sm:inline" /> Ilmu Pengetahuan Alam (IPA) Kelas VIII
         </h1>
         <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
-          Latihan soal interaktif 40 butir lengkap sesuai kisi-kisi resmi: <b>Sel &amp; Sistem Organ Tubuh</b> (No. 1–10), <b>Usaha &amp; Energi</b> (No. 11–25), serta <b>Pesawat Sederhana</b> (No. 26–40).
+          Latihan ujian berbasis komputer sebanyak 40 butir pilihan ganda yang mencakup seluruh kisi-kisi: <b>Sel &amp; Sistem Organ Tubuh</b> (No. 1–10), <b>Usaha &amp; Energi</b> (No. 11–25), serta <b>Pesawat Sederhana</b> (No. 26–40).
         </p>
       </div>
 
-      <!-- Info Ringkas -->
+      <!-- Ringkasan Soal & Waktu -->
       <div class="mt-6 grid grid-cols-3 gap-3">
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
           <div class="text-xs text-slate-500 font-medium">Jumlah Soal</div>
-          <div class="mt-1 text-lg sm:text-xl font-extrabold text-slate-900">40 Butir</div>
+          <div class="mt-1 text-lg sm:text-xl font-extrabold text-slate-900">40 Soal</div>
         </div>
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
           <div class="text-xs text-slate-500 font-medium">Alokasi Waktu</div>
           <div class="mt-1 text-lg sm:text-xl font-extrabold text-slate-900">120 Menit</div>
         </div>
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
-          <div class="text-xs text-slate-500 font-medium">Bentuk Soal</div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div class="text-xs text-slate-500 font-medium">Tipe Ujian</div>
           <div class="mt-1 text-lg sm:text-xl font-extrabold text-slate-900">Pilihan Ganda</div>
         </div>
       </div>
 
-      <!-- Input Nama Peserta -->
+      <!-- Input Opsional Nama & Kelas -->
       <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="sm:col-span-2">
-          <label for="studentNameInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Lengkap Peserta</label>
-          <input id="studentNameInput" type="text" placeholder="Masukkan nama lengkap (atau kosongkan)" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
+          <label for="studentNameInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Peserta (Opsional)</label>
+          <input id="studentNameInput" type="text" placeholder="Default: Peserta Ujian" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition" />
         </div>
         <div>
           <label for="studentClassInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kelas</label>
-          <input id="studentClassInput" type="text" value="VIII - A" placeholder="Contoh: VIII-A" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
+          <input id="studentClassInput" type="text" placeholder="Default: VIII" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition" />
         </div>
       </div>
 
       <!-- Panduan Indikator Navigasi -->
       <div class="mt-6 p-4 rounded-2xl bg-white border border-slate-200">
-        <div class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Panduan Indikator Nomor Soal</div>
+        <div class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Keterangan Status Nomor Soal</div>
         <div class="flex flex-wrap items-center gap-5 text-xs sm:text-sm text-slate-600">
           <div class="flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-full bg-white border border-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center">1</span>
-            <span>Belum diisi (Putih)</span>
+            <span>Belum diisi</span>
           </div>
           <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">2</span>
-            <span>Sudah diisi (Hijau)</span>
+            <span class="w-7 h-7 rounded-full bg-green-600 border border-green-600 text-white font-bold text-xs flex items-center justify-center">2</span>
+            <span>Sudah diisi</span>
           </div>
           <div class="flex items-center gap-2.5">
             <span class="relative w-7 h-7 rounded-full bg-white border border-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center">
               3
-              <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-yellow-400 ring-2 ring-white"></span>
+              <span class="absolute -top-0.5 -right-0.5 w-[10px] h-[10px] rounded-full bg-[#FACC15] border-2 border-white"></span>
             </span>
-            <span>Ragu-ragu (Titik Kuning)</span>
+            <span>Ragu-ragu</span>
           </div>
         </div>
       </div>
 
       <div class="mt-7 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p class="text-xs text-slate-500">Skor otomatis &amp; pembahasan lengkap step-by-step tampil setelah selesai.</p>
-        <button onclick="startExam()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
-          <span>Mulai Simulasi Ujian</span>
+        <p class="text-xs text-slate-500">Nilai akhir &amp; pembahasan lengkap seluruh 40 soal muncul setelah selesai.</p>
+        <button id="btn-start" type="button" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>Mulai Ujian Sekarang</span>
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
           </svg>
@@ -198,59 +178,56 @@
     </div>
   </section>
 
-  <!-- ==================== LAYAR UTAMA UJIAN CBT ==================== -->
+  <!-- ==================== 2. LAYAR UTAMA UJIAN CBT ==================== -->
   <div id="examScreen" class="hidden flex-1 flex flex-col">
-    <!-- Sticky Top Header -->
+    <!-- Sticky Header -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-[70px] flex items-center justify-between gap-3">
-        <!-- Brand & Judul -->
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center shrink-0 shadow-xs">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-600 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center shrink-0 shadow-xs">
             IPA8
           </div>
           <div class="min-w-0">
             <h1 class="text-xs sm:text-sm md:text-base font-bold text-slate-900 truncate">
-              Simulasi ASAS Ganjil — Ilmu Pengetahuan Alam (IPA) Kelas VIII
+              Simulasi ASAS Ganjil — IPA Kelas VIII
             </h1>
             <p class="text-[11px] sm:text-xs text-slate-500 truncate">
-              Peserta: <span id="headerStudentInfo" class="font-semibold text-slate-700">Siswa Kelas VIII</span>
+              Peserta: <span id="headerStudentInfo" class="font-semibold text-slate-700">Peserta Ujian (VIII)</span>
             </p>
           </div>
         </div>
 
-        <!-- Timer & Tombol Selesai -->
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <!-- Timer -->
+          <!-- Timer Mundur 120:00 -->
           <div id="timerBox" class="flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-800">
             <svg class="w-4 h-4 text-slate-500 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span id="timerDisplay" class="font-mono text-xs sm:text-sm font-bold tracking-tight">02:00:00</span>
+            <span id="timerDisplay" class="font-mono text-xs sm:text-sm font-bold tracking-tight">120:00</span>
           </div>
 
-          <!-- Tombol Drawer Mobile -->
-          <button onclick="toggleMobileDrawer(true)" type="button" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50">
-            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <!-- Tombol Navigasi Mobile -->
+          <button id="openMobileDrawerBtn" type="button" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 cursor-pointer">
+            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
             </svg>
             <span id="mobileAnsweredBadge">0/40</span>
           </button>
 
           <!-- Tombol Selesai Ujian -->
-          <button onclick="confirmSubmitExam()" type="button" class="px-3.5 py-2 sm:px-4 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
-            Selesai Ujian
+          <button id="headerFinishBtn" type="button" class="px-3.5 py-2 sm:px-4 sm:py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
+            Selesai
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Main Content Grid -->
+    <!-- Main Layout -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       
-      <!-- Kolom Kiri: Area Soal Utama (8 Kolom di Desktop) -->
+      <!-- Area Soal (Kiri - 8 Kolom) -->
       <div class="lg:col-span-8 flex flex-col gap-5">
-        <div class="bg-white border border-slate-200/90 rounded-2xl shadow-2xs p-5 sm:p-8">
-          <!-- Meta Bar Soal -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-2xs p-5 sm:p-8">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
             <div class="flex items-center gap-2.5">
               <span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-extrabold">
@@ -261,53 +238,53 @@
               </span>
             </div>
 
-            <button id="clearChoiceBtn" onclick="clearCurrentAnswer()" type="button" class="hidden text-xs font-semibold text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition items-center gap-1 cursor-pointer">
+            <button id="clearChoiceBtn" type="button" class="hidden text-xs font-semibold text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition items-center gap-1 cursor-pointer">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
-              <span>Hapus Pilihan</span>
+              <span>Hapus Jawaban</span>
             </button>
           </div>
 
           <!-- Teks Soal -->
           <div id="questionText" class="mt-5 text-[15px] sm:text-base text-slate-800 leading-relaxed font-medium"></div>
 
-          <!-- Ilustrasi SVG / Visual -->
-          <div id="questionVisual" class="hidden mt-5 p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 flex justify-center overflow-x-auto"></div>
+          <!-- Diagram / Ilustrasi SVG -->
+          <div id="questionVisual" class="hidden mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex justify-center overflow-x-auto"></div>
 
-          <!-- Pilihan Ganda A, B, C, D -->
+          <!-- Pilihan Ganda -->
           <div id="optionsContainer" class="mt-6 space-y-3"></div>
         </div>
 
-        <!-- Bar Kontrol Navigasi Bawah -->
-        <div class="bg-white border border-slate-200/90 rounded-2xl shadow-2xs p-3.5 sm:p-4 flex items-center justify-between gap-2 sm:gap-4">
-          <button id="prevBtn" onclick="navigateQuestion(-1)" type="button" class="px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-bold hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1.5 cursor-pointer">
-            <span>←</span>
+        <!-- Bar Kontrol Bawah -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-2xs p-3.5 sm:p-4 flex items-center justify-between gap-2 sm:gap-4">
+          <button id="prevBtn" type="button" class="px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-bold hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1.5 cursor-pointer">
+            <span>&larr;</span>
             <span>Sebelumnya</span>
           </button>
 
-          <!-- Toggle Ragu-ragu -->
-          <button id="doubtToggleBtn" onclick="toggleDoubt()" type="button" class="px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer">
+          <!-- Tombol / Checkbox Ragu-ragu -->
+          <button id="doubtToggleBtn" type="button" class="px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer">
             <span id="doubtIndicatorDot" class="w-3 h-3 rounded-full border-2 border-slate-300 bg-white transition"></span>
             <span>Ragu-ragu</span>
           </button>
 
-          <button id="nextBtn" onclick="navigateQuestion(1)" type="button" class="px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1.5 cursor-pointer">
-            <span>Selanjutnya</span>
-            <span>→</span>
+          <button id="nextBtn" type="button" class="px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
+            <span id="nextBtnLabel">Selanjutnya</span>
+            <span id="nextBtnArrow">&rarr;</span>
           </button>
         </div>
       </div>
 
-      <!-- Kolom Kanan: Sidebar Navigasi Nomor Soal (4 Kolom di Desktop) -->
+      <!-- Panel Navigasi 40 Nomor (Kanan - 4 Kolom) -->
       <aside class="hidden lg:block lg:col-span-4 sticky top-24">
-        <div class="bg-white border border-slate-200/90 rounded-2xl shadow-2xs p-5">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-2xs p-5">
           <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
             <div>
               <h2 class="text-sm font-extrabold text-slate-900">Navigasi Nomor Soal</h2>
               <p class="text-xs text-slate-500 mt-0.5">Klik nomor untuk melompat cepat</p>
             </div>
-            <span id="desktopProgressText" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+            <span id="desktopProgressText" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-green-50 text-green-700 border border-green-200">
               0 / 40 Terisi
             </span>
           </div>
@@ -319,23 +296,22 @@
     </main>
   </div>
 
-  <!-- ==================== LAYAR HASIL & PEMBAHASAN ==================== -->
+  <!-- ==================== 3. LAYAR HASIL AKHIR & PEMBAHASAN ==================== -->
   <section id="resultScreen" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 fade-in">
-    <!-- Kartu Skor Utama -->
     <div class="bg-white border border-slate-200 rounded-3xl shadow-xs p-6 sm:p-8">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
         <div>
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">
             Hasil Simulasi ASAS Ganjil IPA Kelas VIII
           </span>
-          <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900" id="resultStudentName">Siswa Kelas VIII</h2>
-          <p class="text-sm text-slate-500 mt-0.5">Ilmu Pengetahuan Alam (IPA) • Durasi Pengerjaan: <span id="resultTimeSpent" class="font-semibold text-slate-700">00:00</span></p>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900" id="resultStudentName">Peserta Ujian (VIII)</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Ilmu Pengetahuan Alam (IPA) • Waktu Pengerjaan: <span id="resultTimeSpent" class="font-semibold text-slate-700">0 menit 0 detik</span></p>
         </div>
 
-        <div class="flex items-center gap-4 bg-slate-50 border border-slate-200/80 px-6 py-4 rounded-2xl">
+        <div class="flex items-center gap-4 bg-slate-50 border border-slate-200 px-6 py-4 rounded-2xl">
           <div>
             <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Nilai Akhir</div>
-            <div id="finalScoreValue" class="text-4xl sm:text-5xl font-extrabold text-emerald-600 tracking-tight">0</div>
+            <div id="finalScoreValue" class="text-4xl sm:text-5xl font-extrabold text-blue-600 tracking-tight">0</div>
           </div>
           <div class="h-12 w-px bg-slate-200"></div>
           <div class="text-xs space-y-1">
@@ -347,8 +323,1380 @@
 
       <!-- Statistik Benar / Salah / Kosong -->
       <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/70">
-          <div class="text-xs font-semibold text-emerald-700">Jawaban Benar</div>
-          <div id="statCorrect" class="mt-1 text-2xl font-extrabold text-emerald-700">0</div>
+        <div class="p-4 rounded-2xl bg-green-50/80 border border-green-200">
+          <div class="text-xs font-semibold text-green-700">Jawaban Benar</div>
+          <div id="statCorrect" class="mt-1 text-2xl font-extrabold text-green-700">0</div>
         </div>
-        <div class="p-4 
+        <div class="p-4 rounded-2xl bg-rose-50/80 border border-rose-200">
+          <div class="text-xs font-semibold text-rose-700">Jawaban Salah</div>
+          <div id="statWrong" class="mt-1 text-2xl font-extrabold text-rose-700">0</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="text-xs font-semibold text-slate-600">Tidak Diisi</div>
+          <div id="statEmpty" class="mt-1 text-2xl font-extrabold text-slate-800">0</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200">
+          <div class="text-xs font-semibold text-amber-700">Ditandai Ragu-ragu</div>
+          <div id="statDoubt" class="mt-1 text-2xl font-extrabold text-amber-700">0</div>
+        </div>
+      </div>
+
+      <!-- Rincian per Bab Materi -->
+      <div class="mt-7">
+        <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider mb-3.5">Rincian Penguasaan per Bab Materi</h3>
+        <div id="topicAnalysisContainer" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+      </div>
+
+      <!-- Filter & Ulangi -->
+      <div class="mt-7 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="filterAllBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white cursor-pointer">Semua (40)</button>
+          <button id="filterWrongBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer">Salah / Kosong</button>
+          <button id="filterCorrectBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer">Benar</button>
+        </div>
+        <button id="resetExamBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold transition cursor-pointer">
+          Ulangi Simulasi Ujian
+        </button>
+      </div>
+    </div>
+
+    <!-- Daftar Pembahasan Lengkap 40 Soal -->
+    <div class="mt-6 space-y-4" id="reviewListContainer"></div>
+  </section>
+
+  <!-- ==================== SCRIPT JAVASCRIPT BERSIH & TERSTRUKTUR ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Bank 40 Soal ASAS Ganjil IPA Kelas VIII (100% bebas kutip ganda tanpa escape)
+      const QUESTIONS = [
+        // ==================== BAB 1: SEL & SISTEM ORGAN (NO. 1 - 10) ====================
+        {
+          id: 1,
+          chapter: 'Sel & Sistem Organ',
+          subtopic: 'Pengertian Sel',
+          text: 'Pada tahun 1665, Robert Hooke mengamati sayatan gabus di bawah mikroskop dan menemukan ruang-ruang kecil yang disebut <i>cellula</i> (sel). Berdasarkan teori sel modern, pernyataan yang paling tepat mengenai pengertian sel adalah ....',
+          options: [
+            'Kumpulan jaringan sejenis yang membentuk suatu organ tubuh pada makhluk hidup',
+            'Unit struktural dan fungsional terkecil penyusun makhluk hidup yang berasal dari pembelahan sel sebelumnya',
+            'Organel penghasil energi utama yang hanya dimiliki oleh organisme multiseluler',
+            'Lapisan pelindung terluar yang mencegah masuknya zat asing ke dalam jaringan tubuh'
+          ],
+          answer: 1,
+          explanation: 'Sesuai teori sel (Schleiden, Schwann, dan Virchow), <b>sel merupakan unit struktural dan fungsional terkecil</b> penyusun kehidupan, serta setiap sel berasal dari sel yang sudah ada sebelumnya.'
+        },
+        {
+          id: 2,
+          chapter: 'Sel & Sistem Organ',
+          subtopic: 'Perbedaan Sel Hewan & Tumbuhan',
+          text: 'Seorang siswa mengamati dua preparat sel (Sel X dan Sel Y) menggunakan mikroskop cahaya. Hasil pengamatan menunjukkan bahwa <b>Sel X</b> memiliki bentuk yang tetap dan kaku, butiran hijau (kloroplas), serta rongga tengah yang sangat besar. Sementara itu, <b>Sel Y</b> berbentuk tidak tetap, tidak memiliki kloroplas, dan memiliki sentriol. Kesimpulan yang tepat adalah ....',
+          options: [
+            'Sel X adalah sel hewan karena memiliki rongga besar, sedangkan Sel Y adalah sel tumbuhan',
+            'Sel X adalah sel tumbuhan karena memiliki dinding sel, kloroplas, dan vakuola besar, sedangkan Sel Y adalah sel hewan',
+            'Sel X dan Sel Y sama-sama termasuk sel prokariotik karena tidak memiliki membran inti',
+            'Sel Y dapat melakukan fotosintesis karena memiliki sentriol dan lisosom'
+          ],
+          answer: 1,
+          explanation: 'Ciri pembeda utama <b>sel tumbuhan (Sel X)</b> dari sel hewan adalah adanya <b>dinding sel selulosa</b> (bentuk kaku), <b>plastida/kloroplas</b> (untuk fotosintesis), dan <b>vakuola sentral berukuran besar</b>.'
+        },
+        {
+          id: 3,
+          chapter: 'Sel & Sistem Organ',
+          subtopic: 'Bagian-bagian Sel Tumbuhan',
+          text: 'Perhatikan diagram struktur sel tumbuhan berlabel di bawah ini! Bagian yang ditunjuk oleh angka <b>2</b> dan <b>4</b> secara berturut-turut beserta fungsinya yang benar adalah ....',
+          visual: `
+            <svg width="360" height="225" viewBox="0 0 360 225" class="max-w-full">
+              <rect x="45" y="20" width="230" height="185" rx="22" fill="#dcfce7" stroke="#15803d" stroke-width="4.5"/>
+              <rect x="55" y="30" width="210" height="165" rx="16" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.8"/>
+              <path d="M 118 52 Q 195 45 204 95 Q 208 152 145 150 Q 104 146 118 52 Z" fill="#e0f2fe" stroke="#0284c9" stroke-width="1.8"/>
+              <circle cx="88" cy="145" r="23" fill="#fae8ff" stroke="#9333ea" stroke-width="2"/>
+              <circle cx="88" cy="145" r="8" fill="#7e22ce"/>
+              <ellipse cx="228" cy="65" rx="20" ry="11" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>
+              <line x1="216" y1="65" x2="240" y2="65" stroke="#bbf7d0" stroke-width="1.5"/>
+              <line x1="46" y1="65" x2="22" y2="48" stroke="#0f172a" stroke-width="1.6"/>
+              <circle cx="16" cy="44" r="11" fill="#0f172a"/><text x="16" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">1</text>
+              <line x1="246" y1="62" x2="314" y2="48" stroke="#0f172a" stroke-width="1.6"/>
+              <circle cx="326" cy="45" r="11" fill="#0f172a"/><text x="326" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">2</text>
+              <line x1="202" y1="122" x2="314" y2="132" stroke="#0f172a" stroke-width="1.6"/>
+              <circle cx="326" cy="133" r="11" fill="#0f172a"/><text x="326" y="137" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">3</text>
+              <line x1="72" y1="158" x2="26" y2="178" stroke="#0f172a" stroke-width="1.6"/>
+              <circle cx="16" cy="182" r="11" fill="#0f172a"/><text x="16" y="186" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">4</text>
+            </svg>
+          `,
+          options: [
+            '<b>2: Dinding sel</b> (pelindung sel) dan <b>4: Vakuola</b> (penyimpan cadangan makanan)',
+            '<b>2: Kloroplas</b> (tempat fotosintesis) dan <b>4: Nukleus/Inti sel</b> (mengatur seluruh aktivitas sel)',
+            '<b>2: Mitokondria</b> (respirasi sel) dan <b>4: Ribosom</b> (sintesis protein)',
+            '<b>2: Kloroplas</b> (tempat respirasi) dan <b>4: Badan Golgi</b> (sekresi zat)'
+          ],
+          answer: 1,
+          explanation: 'Keterangan gambar sel tumbuhan:<br>• <b>1 = Dinding sel</b> (memberi bentuk tetap dan melindungi sel)<br>• <b>2 = Kloroplas</b> (mengandung klorofil untuk fotosintesis)<br>• <b>3 = Vakuola besar</b> (menyimpan air dan cadangan makanan)<br>• <b>4 = Inti sel / Nukleus</b> (mengendalikan seluruh kegiatan sel).'
+        },
+        {
+          id: 4,
+          chapter: 'Sel & Sistem Organ',
+          subtopic: 'Organ Sistem Pencernaan',
+          text: 'Perhatikan urutan saluran pencernaan manusia berikut:<br><b>Mulut &rarr; Kerongkongan &rarr; Lambung &rarr; Usus Halus &rarr; Usus Besar &rarr; Anus</b><br>Pasangan organ pencernaan beserta proses utama yang berlangsung di dalamnya yang paling tepat adalah ....',
+          options: [
+            '<b>Kerongkongan</b>: penyerapan sari-sari makanan oleh vili usus',
+            '<b>Lambung</b>: penyerapan kembali air dan pembusukan sisa makanan oleh bakteri <i>E. coli</i>',
+            '<b>Usus halus</b>: pencernaan kimiawi oleh enzim pankreas serta penyerapan sari-sari makanan',
+            '<b>Usus besar</b>: pengubahan protein menjadi pepton oleh asam klorida'
+          ],
+          answer: 2,
+          explanation: '• Kerongkongan mendorong makanan dengan gerak peristaltik.<br>• Lambung mencerna protein secara kimiawi.<br>• <b>Usus halus</b> merupakan tempat pencernaan kimiawi sempurna dan <b>penyerapan sari-sari makanan</b>.<br>• Usus besar menyerap air dan membusukkan sisa makanan.'
+        },
+        {
+          id: 5,
+          chapter: 'Sel & Sistem Organ',
+          subtopic: 'Enzim pada Lambung',
+          text: 'Dinding lambung menghasilkan getah lambung yang mengandung asam klorida (HCl) serta enzim pencernaan. Fungsi enzim <b>pepsin</b> dan enzim <b>renin</b> yang terdapat di dalam lambung secara berurutan adalah ....',
+          options: [
+            'Mengubah amilum menjadi maltosa dan memecah lemak menjadi gliserol',
+            'Memecah protein menjadi pepton dan mengendapkan protein susu (kasein)',
+            'Mengaktifkan pepsinogen dan membunuh kuman penyakit yang masuk bersama makanan',
+            'Memecah pepton menjadi asam amino dan mengemulsikan lemak'
+          ],
+          answer: 1,
+          explanation: 'Dua enzim utama pada getah lambung adalah:<br>1. <b>Pepsin</b>: mengubah protein menjadi pepton.<br>2. <b>Renin</b>: menggumpalkan/mengendapkan protein susu (kasein) dari air susu.'
+        },
+        {
+          id: 6,
+          chapter: 'Sel & Sistem Organ',
+          subtopic: 'Arteri & Vena Pulmonalis',
+          text: 'Pada lintasan peredaran darah kecil (pulmonalis), pembuluh darah <b>arteri pulmonalis</b> dan <b>vena pulmonalis</b> menghubungkan jantung dengan paru-paru. Perbedaan fungsi kedua pembuluh darah tersebut yang benar adalah ....',
+          options: [
+            'Arteri pulmonalis mengalirkan darah kaya CO<sub>2</sub> dari bilik kanan ke paru-paru, sedangkan vena pulmonalis mengalirkan darah kaya O<sub>2</sub> dari paru-paru ke serambi kiri',
+            'Arteri pulmonalis mengalirkan darah kaya O<sub>2</sub> dari bilik kiri ke paru-paru, sedangkan vena pulmonalis mengalirkan darah kaya CO<sub>2</sub> ke serambi kanan',
+            'Arteri pulmonalis membawa darah bersih menuju seluruh tubuh, sedangkan vena pulmonalis membawa darah kotor dari seluruh tubuh',
+            'Arteri pulmonalis dan vena pulmonalis sama-sama mengalirkan darah yang kaya akan karbon dioksida'
+          ],
+          answer: 0,
+          explanation: 'Urutan peredaran darah kecil: <b>Bilik kanan &rarr; Arteri pulmonalis (darah kaya CO<sub>2</sub>) &rarr; Paru-paru &rarr; Vena pulmonalis (darah kaya O<sub>2</sub>) &rarr; Serambi kiri</b>.'
+        },
+        {
+          id: 7,
+          chapter: 'Sel & Sistem Organ',
+          subtopic: 'Bagian-bagian Jantung',
+          text: 'Perhatikan ilustrasi penampang jantung manusia di bawah ini! Ruang jantung yang ditunjuk oleh huruf <b>D</b> memiliki dinding otot paling tebal. Karakteristik dan fungsi ruang jantung <b>D</b> adalah ....',
+          visual: `
+            <svg width="290" height="215" viewBox="0 0 290 215" class="max-w-full">
+              <rect x="65" y="25" width="160" height="165" rx="34" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
+              <line x1="145" y1="25" x2="145" y2="190" stroke="#991b1b" stroke-width="3"/>
+              <line x1="65" y1="102" x2="225" y2="102" stroke="#991b1b" stroke-width="2.2"/>
+              <path d="M 222 102 L 222 160 Q 222 187 192 187 L 145 187" fill="none" stroke="#7f1d1d" stroke-width="7"/>
+              <circle cx="105" cy="64" r="14" fill="#2563eb"/><text x="105" y="68" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">A</text>
+              <circle cx="105" cy="144" r="14" fill="#2563eb"/><text x="105" y="148" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">B</text>
+              <circle cx="185" cy="64" r="14" fill="#dc2626"/><text x="185" y="68" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">C</text>
+              <circle cx="185" cy="144" r="14" fill="#dc2626"/><text x="185" y="148" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">D</text>
+              <text x="54" y="68" text-anchor="end" font-size="11" font-weight="700" fill="#1e3a8a">Kanan</text>
+              <text x="236" y="68" text-anchor="start" font-size="11" font-weight="700" fill="#991b1b">Kiri</text>
+            </svg>
+          `,
+          options: [
+            'Serambi kanan; menerima darah kotor dari seluruh tubuh melalui vena kava',
+            'Bilik kanan; memompa darah kotor menuju paru-paru',
+            'Serambi kiri; menerima darah bersih dari paru-paru',
+            'Bilik kiri; memompa darah bersih kaya oksigen ke seluruh tubuh melalui aorta'
+          ],
+          answer: 3,
+          explanation: 'Keterangan gambar jantung:<br>• A = Serambi kanan<br>• B = Bilik kanan<br>• C = Serambi kiri<br>• <b>D = Bilik kiri</b>, berdinding otot paling tebal karena bertugas memompa darah kaya O<sub>2</sub> ke seluruh tubuh.'
+        },
+        {
+          id: 8,
+          chapter: 'Sel & Sistem Organ',
+          subtopic: 'Pernapasan Dada & Perut',
+          text: 'Perhatikan pernyataan mekanisme pernapasan manusia berikut:<br>(1) Otot antartulang rusuk luar berkontraksi sehingga tulang rusuk terangkat<br>(2) Otot diafragma berkontraksi sehingga posisinya berubah menjadi mendatar<br>(3) Volume rongga dada membesar dan tekanan udara dalam paru-paru mengecil<br>(4) Udara luar masuk ke dalam paru-paru<br>Mekanisme proses <b>inspirasi pada pernapasan perut</b> ditunjukkan oleh urutan nomor ....',
+          options: [
+            '(1) &rarr; (3) &rarr; (4)',
+            '(2) &rarr; (3) &rarr; (4)',
+            '(3) &rarr; (1) &rarr; (4)',
+            '(4) &rarr; (2) &rarr; (3)'
+          ],
+          answer: 1,
+          explanation: '<b>Pernapasan perut</b> digerakkan oleh <b>otot diafragma</b>. Saat inspirasi: otot diafragma berkontraksi/mendatar (2) &rarr; volume rongga dada membesar dan tekanan mengecil (3) &rarr; udara masuk (4).'
+        },
+        {
+          id: 9,
+          chapter: 'Sel & Sistem Organ',
+          subtopic: 'Organ Ekskresi & Zat Hasil',
+          text: 'Sistem ekskresi bertugas mengeluarkan zat sisa metabolisme dari dalam tubuh. Pasangan organ ekskresi manusia dan zat sisa yang diekskresikannya berikut ini yang benar adalah ....',
+          options: [
+            '<b>Paru-paru</b>: uap air dan urea; <b>Kulit</b>: karbon dioksida',
+            '<b>Ginjal</b>: urine; <b>Hati</b>: cairan empedu dan urea',
+            '<b>Hati</b>: feses; <b>Ginjal</b>: keringat dan garam mineral',
+            '<b>Kulit</b>: urine primer; <b>Paru-paru</b>: oksigen dan uap air'
+          ],
+          answer: 1,
+          explanation: 'Empat organ ekskresi manusia beserta zat sisa yang dikeluarkan:<br>1. <b>Ginjal</b> &rarr; urine<br>2. <b>Kulit</b> &rarr; keringat<br>3. <b>Paru-paru</b> &rarr; CO<sub>2</sub> dan uap air<br>4. <b>Hati</b> &rarr; zat warna empedu (bilirubin) dan urea.'
+        },
+        {
+          id: 10,
+          chapter: 'Sel & Sistem Organ',
+          subtopic: 'Bagian-bagian Ginjal',
+          text: 'Ginjal manusia tersusun atas tiga lapisan utama, yaitu korteks (kulit ginjal), medula (sumsum ginjal), dan pelvis renalis (rongga ginjal). Proses <b>reabsorpsi</b> (penyerapan kembali zat-zat yang masih berguna seperti glukosa dan asam amino) berlangsung di tubulus kontortus proksimal hingga lengkung Henle yang terletak di bagian ....',
+          options: [
+            'Korteks hingga medula ginjal dan menghasilkan urine sekunder',
+            'Pelvis renalis dan menghasilkan urine primer',
+            'Ureter dan menghasilkan batu ginjal',
+            'Kandung kemih dan menghasilkan urine sesungguhnya'
+          ],
+          answer: 0,
+          explanation: 'Tahap pembentukan urine:<br>1. <b>Filtrasi</b> di glomerulus (korteks) &rarr; menghasilkan <b>urine primer</b>.<br>2. <b>Reabsorpsi</b> di tubulus proksimal–lengkung Henle (korteks hingga medula) &rarr; menghasilkan <b>urine sekunder</b>.<br>3. <b>Augmentasi</b> di tubulus distal &rarr; menghasilkan <b>urine sesungguhnya</b>.'
+        },
+
+        // ==================== BAB 2: USAHA & ENERGI (NO. 11 - 25) ====================
+        {
+          id: 11,
+          chapter: 'Usaha & Energi',
+          subtopic: 'Usaha Bernilai Nol',
+          text: 'Dalam fisika, suatu gaya dikatakan melakukan usaha apabila gaya tersebut menyebabkan benda mengalami perpindahan searah komponen gaya. Peristiwa sehari-hari berikut yang memiliki nilai <b>usaha sama dengan nol (<i>W</i> = 0)</b> adalah ....',
+          options: [
+            'Siti menarik koper beroda di lantai bandara sejauh 15 meter',
+            'Budi mendorong lemari besi sekuat tenaga, tetapi lemari tersebut tetap diam tidak bergeser sedikit pun',
+            'Sebuah mangga matang jatuh dari tangkainya menuju tanah',
+            'Petugas mengangkat kardus buku dari lantai ke atas rak setinggi 1,5 meter'
+          ],
+          answer: 1,
+          explanation: 'Rumus usaha: <i>W</i> = <i>F</i> &times; <i>s</i>. Karena lemari tetap diam (perpindahan <i>s</i> = 0), maka usaha yang dilakukan Budi adalah <i>W</i> = <i>F</i> &times; 0 = <b>0 joule</b>.'
+        },
+        {
+          id: 12,
+          chapter: 'Usaha & Energi',
+          subtopic: 'Menghitung Besar Usaha',
+          text: 'Raka dan Dimas bekerja sama mendorong sebuah meja guru di lantai datar dengan gaya masing-masing sebesar 110 N dan 140 N secara searah. Jika meja berpindah sejauh 5 meter, besar usaha total yang dilakukan keduanya adalah ....',
+          options: [
+            '550 joule',
+            '700 joule',
+            '1.250 joule',
+            '1.500 joule'
+          ],
+          answer: 2,
+          explanation: 'Resultan gaya searah: <i>F</i> = 110 N + 140 N = 250 N.<br>Usaha: <i>W</i> = <i>F</i> &times; <i>s</i> = 250 &times; 5 = <b>1.250 joule</b>.'
+        },
+        {
+          id: 13,
+          chapter: 'Usaha & Energi',
+          subtopic: 'Menghitung Perpindahan Benda',
+          text: 'Sebuah balok kayu ditarik dengan gaya mendatar sebesar 160 N sehingga menghasilkan usaha sebesar 1.120 joule. Jarak perpindahan balok kayu tersebut adalah ....',
+          options: [
+            '5 meter',
+            '6 meter',
+            '7 meter',
+            '8 meter'
+          ],
+          answer: 2,
+          explanation: 'Dari rumus <i>W</i> = <i>F</i> &times; <i>s</i>, diperoleh:<br><i>s</i> = <i>W</i> / <i>F</i> = 1.120 / 160 = <b>7 meter</b>.'
+        },
+        {
+          id: 14,
+          chapter: 'Usaha & Energi',
+          subtopic: 'Menghitung Besar Gaya',
+          text: 'Untuk memindahkan sebuah peti barang sejauh 6 meter di atas lantai gudang, diperlukan usaha sebesar 1.350 joule. Besar gaya mendatar yang bekerja pada peti tersebut adalah ....',
+          options: [
+            '180 N',
+            '215 N',
+            '225 N',
+            '250 N'
+          ],
+          answer: 2,
+          explanation: 'Besar gaya: <i>F</i> = <i>W</i> / <i>s</i> = 1.350 / 6 = <b>225 N</b>.'
+        },
+        {
+          id: 15,
+          chapter: 'Usaha & Energi',
+          subtopic: 'Mengurutkan Besar Usaha',
+          text: 'Perhatikan ilustrasi empat buah balok yang dikenai gaya dan mengalami perpindahan seperti pada gambar berikut! Urutan balok berdasarkan besar usaha yang dihasilkan dari yang <b>terbesar hingga terkecil</b> adalah ....',
+          visual: `
+            <svg width="460" height="190" viewBox="0 0 460 190" class="max-w-full">
+              <!-- Balok 1 -->
+              <g transform="translate(12,10)">
+                <rect x="0" y="0" width="205" height="78" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="12" y="20" font-size="11" font-weight="800" fill="#0f172a">Balok (1)</text>
+                <rect x="20" y="34" width="38" height="24" rx="4" fill="#2563eb"/>
+                <line x1="62" y1="46" x2="108" y2="46" stroke="#dc2626" stroke-width="2"/>
+                <polygon points="114,46 105,41 105,51" fill="#dc2626"/>
+                <text x="120" y="42" font-size="10" font-weight="700" fill="#0f172a">F = 50 N</text>
+                <text x="120" y="56" font-size="10" font-weight="600" fill="#475569">s = 4 m</text>
+              </g>
+              <!-- Balok 2 -->
+              <g transform="translate(238,10)">
+                <rect x="0" y="0" width="205" height="78" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="12" y="20" font-size="11" font-weight="800" fill="#0f172a">Balok (2)</text>
+                <rect x="20" y="34" width="38" height="24" rx="4" fill="#16a34a"/>
+                <line x1="62" y1="46" x2="108" y2="46" stroke="#dc2626" stroke-width="2"/>
+                <polygon points="114,46 105,41 105,51" fill="#dc2626"/>
+                <text x="120" y="42" font-size="10" font-weight="700" fill="#0f172a">F = 80 N</text>
+                <text x="120" y="56" font-size="10" font-weight="600" fill="#475569">s = 3 m</text>
+              </g>
+              <!-- Balok 3 -->
+              <g transform="translate(12,100)">
+                <rect x="0" y="0" width="205" height="78" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="12" y="20" font-size="11" font-weight="800" fill="#0f172a">Balok (3)</text>
+                <rect x="20" y="34" width="38" height="24" rx="4" fill="#d97706"/>
+                <line x1="62" y1="46" x2="108" y2="46" stroke="#dc2626" stroke-width="2"/>
+                <polygon points="114,46 105,41 105,51" fill="#dc2626"/>
+                <text x="120" y="42" font-size="10" font-weight="700" fill="#0f172a">F = 45 N</text>
+                <text x="120" y="56" font-size="10" font-weight="600" fill="#475569">s = 6 m</text>
+              </g>
+              <!-- Balok 4 -->
+              <g transform="translate(238,100)">
+                <rect x="0" y="0" width="205" height="78" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="12" y="20" font-size="11" font-weight="800" fill="#0f172a">Balok (4)</text>
+                <rect x="20" y="34" width="38" height="24" rx="4" fill="#7c3aed"/>
+                <line x1="62" y1="46" x2="108" y2="46" stroke="#dc2626" stroke-width="2"/>
+                <polygon points="114,46 105,41 105,51" fill="#dc2626"/>
+                <text x="120" y="42" font-size="10" font-weight="700" fill="#0f172a">F = 90 N</text>
+                <text x="120" y="56" font-size="10" font-weight="600" fill="#475569">s = 2 m</text>
+              </g>
+            </svg>
+          `,
+          options: [
+            '(3) &ndash; (2) &ndash; (1) &ndash; (4)',
+            '(3) &ndash; (1) &ndash; (2) &ndash; (4)',
+            '(4) &ndash; (2) &ndash; (1) &ndash; (3)',
+            '(2) &ndash; (3) &ndash; (4) &ndash; (1)'
+          ],
+          answer: 0,
+          explanation: 'Hitung usaha (<i>W</i> = <i>F</i> &times; <i>s</i>):<br>• Balok (1): 50 &times; 4 = 200 J<br>• Balok (2): 80 &times; 3 = 240 J<br>• Balok (3): 45 &times; 6 = 270 J<br>• Balok (4): 90 &times; 2 = 180 J<br>Urutan dari terbesar ke terkecil: <b>(3) &ndash; (2) &ndash; (1) &ndash; (4)</b>.'
+        },
+        {
+          id: 16,
+          chapter: 'Usaha & Energi',
+          subtopic: 'Perubahan Bentuk Energi',
+          text: 'Panel surya (solar cell) yang dipasang di atap gedung sekolah modern bekerja menyerap sinar matahari untuk menyalakan lampu dan kipas angin di ruang kelas. Perubahan bentuk energi yang terjadi pada sistem tersebut adalah ....',
+          options: [
+            'Energi kimia &rarr; Energi cahaya &rarr; Energi gerak',
+            'Energi cahaya matahari &rarr; Energi listrik &rarr; Energi cahaya dan energi kinetik',
+            'Energi potensial &rarr; Energi panas &rarr; Energi listrik',
+            'Energi listrik &rarr; Energi matahari &rarr; Energi kalor'
+          ],
+          answer: 1,
+          explanation: 'Panel surya mengubah <b>energi cahaya matahari</b> menjadi <b>energi listrik</b>, lalu listrik menyalakan lampu (<b>energi cahaya</b>) dan memutar kipas angin (<b>energi kinetik/gerak</b>).'
+        },
+        {
+          id: 17,
+          chapter: 'Usaha & Energi',
+          subtopic: 'Menghitung Energi Potensial',
+          text: 'Sebuah kelapa bermassa 1,5 kg menggantung pada pohon di ketinggian 8 meter di atas permukaan tanah. Jika percepatan gravitasi bumi <i>g</i> = 10 m/s<sup>2</sup>, besar energi potensial gravitasi yang dimiliki kelapa tersebut adalah ....',
+          options: [
+            '12 joule',
+            '80 joule',
+            '120 joule',
+            '150 joule'
+          ],
+          answer: 2,
+          explanation: 'Rumus energi potensial: <i>E<sub>p</sub></i> = <i>m</i> &times; <i>g</i> &times; <i>h</i> = 1,5 &times; 10 &times; 8 = <b>120 joule</b>.'
+        },
+        {
+          id: 18,
+          chapter: 'Usaha & Energi',
+          subtopic: 'Energi Potensial & Kedudukan',
+          text: 'Perhatikan ilustrasi bola bermassa 2 kg yang berada pada lintasan bertingkat berikut! Jika percepatan gravitasi <i>g</i> = 10 m/s<sup>2</sup>, selisih energi potensial bola saat berada di posisi <b>P</b> dan posisi <b>Q</b> terhadap tanah adalah ....',
+          visual: `
+            <svg width="340" height="175" viewBox="0 0 340 175" class="max-w-full">
+              <line x1="20" y1="150" x2="320" y2="150" stroke="#334155" stroke-width="2"/>
+              <path d="M 45 45 L 115 45 L 185 110 L 285 110" fill="none" stroke="#64748b" stroke-width="3"/>
+              <circle cx="80" cy="35" r="10" fill="#2563eb"/>
+              <text x="80" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">P (2 kg)</text>
+              <line x1="80" y1="45" x2="80" y2="150" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.5"/>
+              <text x="88" y="102" font-size="11" font-weight="700" fill="#0f172a">h1 = 6 m</text>
+              <circle cx="235" cy="100" r="10" fill="#16a34a"/>
+              <text x="235" y="85" text-anchor="middle" font-size="11" font-weight="800" fill="#14532d">Q (2 kg)</text>
+              <line x1="235" y1="110" x2="235" y2="150" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.5"/>
+              <text x="243" y="135" font-size="11" font-weight="700" fill="#0f172a">h2 = 2 m</text>
+            </svg>
+          `,
+          options: [
+            '40 joule',
+            '80 joule',
+            '120 joule',
+            '160 joule'
+          ],
+          answer: 1,
+          explanation: '• <i>E<sub>p</sub></i> di P = 2 &times; 10 &times; 6 = 120 J<br>• <i>E<sub>p</sub></i> di Q = 2 &times; 10 &times; 2 = 40 J<br>Selisih energi potensial = 120 J &minus; 40 J = <b>80 joule</b>.'
+        },
+        {
+          id: 19,
+          chapter: 'Usaha & Energi',
+          subtopic: 'Menghitung Energi Kinetik',
+          text: 'Seorang atlet bersepeda melaju di lintasan lurus dengan kecepatan tetap 8 m/s. Jika massa total atlet beserta sepedanya adalah 75 kg, besar energi kinetik yang dimilikinya adalah ....',
+          options: [
+            '300 joule',
+            '600 joule',
+            '2.400 joule',
+            '4.800 joule'
+          ],
+          answer: 2,
+          explanation: '<i>E<sub>k</sub></i> = &frac12; &times; <i>m</i> &times; <i>v</i><sup>2</sup> = &frac12; &times; 75 &times; 8<sup>2</sup> = &frac12; &times; 75 &times; 64 = 75 &times; 32 = <b>2.400 joule</b>.'
+        },
+        {
+          id: 20,
+          chapter: 'Usaha & Energi',
+          subtopic: 'Variasi Hitungan Energi Kinetik',
+          text: 'Sebuah benda bermassa 5 kg bergerak lurus mendatar dan memiliki energi kinetik sebesar 250 joule. Kecepatan gerak benda tersebut adalah ....',
+          options: [
+            '5 m/s',
+            '10 m/s',
+            '25 m/s',
+            '50 m/s'
+          ],
+          answer: 1,
+          explanation: '<i>E<sub>k</sub></i> = &frac12; <i>m v</i><sup>2</sup> &rArr; 250 = &frac12; &times; 5 &times; <i>v</i><sup>2</sup> &rArr; 500 = 5<i>v</i><sup>2</sup> &rArr; <i>v</i><sup>2</sup> = 100 &rArr; <i>v</i> = <b>10 m/s</b>.'
+        },
+        {
+          id: 21,
+          chapter: 'Usaha & Energi',
+          subtopic: 'Perbandingan Ek dan Ep',
+          text: 'Sebuah batu dijatuhkan bebas dari tepi tebing setinggi 24 meter di atas permukaan laut. Ketika batu sampai pada ketinggian 6 meter di atas permukaan laut, <b>perbandingan antara energi kinetik dan energi potensial (<i>E<sub>k</sub></i> : <i>E<sub>p</sub></i>)</b> batu pada ketinggian tersebut adalah ....',
+          options: [
+            '1 : 3',
+            '1 : 4',
+            '3 : 1',
+            '4 : 1'
+          ],
+          answer: 2,
+          explanation: 'Berdasarkan Hukum Kekekalan Energi Mekanik:<br>• <i>E<sub>p</sub></i> pada ketinggian 6 m = <i>m g</i> (6) = 6<i>mg</i><br>• <i>E<sub>k</sub></i> pada ketinggian 6 m = <i>m g</i> (24 &minus; 6) = 18<i>mg</i><br>Perbandingan <i>E<sub>k</sub></i> : <i>E<sub>p</sub></i> = 18<i>mg</i> : 6<i>mg</i> = <b>3 : 1</b>.'
+        },
+        {
+          id: 22,
+          chapter: 'Usaha & Energi',
+          subtopic: 'Menghitung Besar Daya',
+          text: 'Sebuah motor listrik melakukan usaha sebesar 4.500 joule dalam waktu 15 detik untuk menarik beban ke atas. Besar daya yang dihasilkan oleh motor listrik tersebut adalah ....',
+          options: [
+            '150 watt',
+            '300 watt',
+            '450 watt',
+            '675 watt'
+          ],
+          answer: 1,
+          explanation: 'Rumus daya: <i>P</i> = <i>W</i> / <i>t</i> = 4.500 / 15 = <b>300 watt</b>.'
+        },
+        {
+          id: 23,
+          chapter: 'Usaha & Energi',
+          subtopic: 'Membandingkan Besar Usaha',
+          text: 'Perhatikan data aktivitas dua orang pekerja gudang berikut (<i>g</i> = 10 m/s<sup>2</sup>):<br>• <b>Pak Anton</b> mengangkat karung beras 40 kg ke atas bak truk setinggi 1,5 meter.<br>• <b>Pak Beni</b> mengangkat kotak keramik 30 kg ke atas rak setinggi 2 meter.<br>Pernyataan yang benar mengenai perbandingan besar usaha keduanya adalah ....',
+          options: [
+            'Usaha Pak Anton lebih besar daripada usaha Pak Beni',
+            'Usaha Pak Beni lebih besar daripada usaha Pak Anton',
+            'Usaha Pak Anton dan Pak Beni sama besar, yaitu masing-masing 600 joule',
+            'Usaha Pak Anton dan Pak Beni sama besar, yaitu masing-masing 60 joule'
+          ],
+          answer: 2,
+          explanation: '• Usaha Pak Anton: <i>W</i> = <i>m g h</i> = 40 &times; 10 &times; 1,5 = 600 J.<br>• Usaha Pak Beni: <i>W</i> = <i>m g h</i> = 30 &times; 10 &times; 2 = 600 J.<br>Keduanya melakukan usaha yang <b>sama besar, yaitu 600 joule</b>.'
+        },
+        {
+          id: 24,
+          chapter: 'Usaha & Energi',
+          subtopic: 'Hitungan & Konsep Daya',
+          text: 'Sebuah pompa air berdaya 400 watt digunakan untuk menaikkan 200 kg air dari sumur ke dalam tangki di menara setinggi 12 meter (<i>g</i> = 10 m/s<sup>2</sup>). Waktu minimal yang dibutuhkan pompa air tersebut adalah ....',
+          options: [
+            '30 detik',
+            '45 detik',
+            '60 detik',
+            '90 detik'
+          ],
+          answer: 2,
+          explanation: 'Usaha memindahkan air: <i>W</i> = <i>m g h</i> = 200 &times; 10 &times; 12 = 24.000 J.<br>Waktu kerja pompa: <i>t</i> = <i>W</i> / <i>P</i> = 24.000 / 400 = <b>60 detik</b>.'
+        },
+        {
+          id: 25,
+          chapter: 'Usaha & Energi',
+          subtopic: 'Analisis Konsep Energi Kinetik',
+          text: 'Sebuah mobil melaju di jalan tol dengan kecepatan <i>v</i> sehingga memiliki energi kinetik sebesar <i>E</i>. Jika pengemudi menambah kecepatan mobil menjadi <b>3 kali kecepatan semula (3<i>v</i>)</b> pada massa yang tetap, maka energi kinetik mobil tersebut berubah menjadi ....',
+          options: [
+            '3 <i>E</i>',
+            '6 <i>E</i>',
+            '9 <i>E</i>',
+            '12 <i>E</i>'
+          ],
+          answer: 2,
+          explanation: 'Karena <i>E<sub>k</sub></i> = &frac12; <i>m v</i><sup>2</sup> sebanding dengan kuadrat kecepatan, jika kecepatan menjadi 3 kali semula maka energi kinetiknya menjadi 3<sup>2</sup> = <b>9 <i>E</i></b>.'
+        },
+
+        // ==================== BAB 3: PESAWAT SEDERHANA (NO. 26 - 40) ====================
+        {
+          id: 26,
+          chapter: 'Pesawat Sederhana',
+          subtopic: 'Definisi Pesawat Sederhana',
+          text: 'Tujuan utama manusia menggunakan pesawat sederhana seperti katrol, bidang miring, dan pengungkit dalam kehidupan sehari-hari adalah ....',
+          options: [
+            'Menghilangkan gaya gravitasi bumi yang bekerja pada benda berat',
+            'Mempermudah pekerjaan dengan cara memperbesar gaya kuasa atau mengubah arah gaya, meskipun usaha totalnya tetap sama',
+            'Mengurangi besar usaha yang diperlukan untuk memindahkan suatu beban',
+            'Mengubah massa benda agar menjadi lebih ringan saat diangkat'
+          ],
+          answer: 1,
+          explanation: 'Pesawat sederhana mempermudah pekerjaan manusia dengan melipatgandakan gaya (KM &gt; 1) atau mengubah arah gaya, tanpa mengurangi besar usaha total yang diperlukan.'
+        },
+        {
+          id: 27,
+          chapter: 'Pesawat Sederhana',
+          subtopic: 'Perbandingan KM pada 4 Tuas',
+          text: 'Perhatikan empat gambar tuas (pengungkit) dengan ukuran lengan beban (<i>l<sub>b</sub></i>) dan lengan kuasa (<i>l<sub>k</sub></i>) di bawah ini! Tuas yang memiliki <b>keuntungan mekanis (KM) paling besar</b> ditunjukkan oleh gambar ....',
+          visual: `
+            <svg width="460" height="190" viewBox="0 0 460 190" class="max-w-full">
+              <g transform="translate(15,10)">
+                <text x="95" y="14" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">Tuas (1)</text>
+                <line x1="20" y1="45" x2="170" y2="45" stroke="#334155" stroke-width="3"/>
+                <polygon points="75,45 68,58 82,58" fill="#16a34a"/>
+                <rect x="16" y="31" width="16" height="14" fill="#2563eb"/>
+                <text x="48" y="37" text-anchor="middle" font-size="10" fill="#334155">lb = 50 cm</text>
+                <text x="122" y="37" text-anchor="middle" font-size="10" fill="#334155">lk = 150 cm</text>
+              </g>
+              <g transform="translate(245,10)">
+                <text x="95" y="14" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">Tuas (2)</text>
+                <line x1="20" y1="45" x2="170" y2="45" stroke="#334155" stroke-width="3"/>
+                <polygon points="52,45 45,58 59,58" fill="#16a34a"/>
+                <rect x="16" y="31" width="16" height="14" fill="#2563eb"/>
+                <text x="36" y="37" text-anchor="middle" font-size="10" fill="#334155">lb = 25 cm</text>
+                <text x="115" y="37" text-anchor="middle" font-size="10" fill="#334155">lk = 150 cm</text>
+              </g>
+              <g transform="translate(15,100)">
+                <text x="95" y="14" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">Tuas (3)</text>
+                <line x1="20" y1="45" x2="170" y2="45" stroke="#334155" stroke-width="3"/>
+                <polygon points="65,45 58,58 72,58" fill="#16a34a"/>
+                <rect x="16" y="31" width="16" height="14" fill="#2563eb"/>
+                <text x="42" y="37" text-anchor="middle" font-size="10" fill="#334155">lb = 40 cm</text>
+                <text x="118" y="37" text-anchor="middle" font-size="10" fill="#334155">lk = 160 cm</text>
+              </g>
+              <g transform="translate(245,100)">
+                <text x="95" y="14" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">Tuas (4)</text>
+                <line x1="20" y1="45" x2="170" y2="45" stroke="#334155" stroke-width="3"/>
+                <polygon points="85,45 78,58 92,58" fill="#16a34a"/>
+                <rect x="16" y="31" width="16" height="14" fill="#2563eb"/>
+                <text x="52" y="37" text-anchor="middle" font-size="10" fill="#334155">lb = 60 cm</text>
+                <text x="128" y="37" text-anchor="middle" font-size="10" fill="#334155">lk = 120 cm</text>
+              </g>
+            </svg>
+          `,
+          options: [
+            'Tuas (1)',
+            'Tuas (2)',
+            'Tuas (3)',
+            'Tuas (4)'
+          ],
+          answer: 1,
+          explanation: 'Keuntungan mekanis tuas: <i>KM</i> = <i>l<sub>k</sub></i> / <i>l<sub>b</sub></i>.<br>• Tuas (1): 150 / 50 = 3<br>• <b>Tuas (2): 150 / 25 = 6 (Paling besar)</b><br>• Tuas (3): 160 / 40 = 4<br>• Tuas (4): 120 / 60 = 2.'
+        },
+        {
+          id: 28,
+          chapter: 'Pesawat Sederhana',
+          subtopic: 'Hitungan Gaya Kuasa Tuas',
+          text: 'Sebuah bongkahan batu seberat 1.500 N diungkit menggunakan batang besi sepanjang 2,4 meter. Jika jarak titik tumpu ke batu (lengan beban) adalah 40 cm, maka gaya kuasa minimal yang harus diberikan di ujung batang besi adalah ....',
+          options: [
+            '250 N',
+            '300 N',
+            '375 N',
+            '500 N'
+          ],
+          answer: 1,
+          explanation: 'Panjang total batang = 2,4 m = 240 cm.<br>• Lengan beban <i>l<sub>b</sub></i> = 40 cm<br>• Lengan kuasa <i>l<sub>k</sub></i> = 240 &minus; 40 = 200 cm.<br><i>F</i> = (<i>w &times; l<sub>b</sub></i>) / <i>l<sub>k</sub></i> = (1.500 &times; 40) / 200 = <b>300 N</b>.'
+        },
+        {
+          id: 29,
+          chapter: 'Pesawat Sederhana',
+          subtopic: 'Hitungan Lengan Kuasa Tuas',
+          text: 'Sebuah pengungkit digunakan untuk mengangkat beban 800 N dengan panjang lengan beban 45 cm. Apabila gaya kuasa yang diberikan sebesar 200 N, maka panjang lengan kuasa yang diperlukan agar tuas dalam keadaan setimbang adalah ....',
+          options: [
+            '120 cm',
+            '150 cm',
+            '180 cm',
+            '225 cm'
+          ],
+          answer: 2,
+          explanation: '<i>w &times; l<sub>b</sub></i> = <i>F &times; l<sub>k</sub></i><br>800 &times; 45 = 200 &times; <i>l<sub>k</sub></i> &rArr; 36.000 = 200 <i>l<sub>k</sub></i> &rArr; <i>l<sub>k</sub></i> = <b>180 cm</b>.'
+        },
+        {
+          id: 30,
+          chapter: 'Pesawat Sederhana',
+          subtopic: 'Pergeseran Titik Tumpu Tuas',
+          text: 'Sebuah tuas memiliki panjang total 200 cm digunakan untuk mengangkat beban 900 N. Mula-mula titik tumpu diletakkan pada jarak 50 cm dari beban sehingga gaya kuasa yang diperlukan adalah 300 N. Jika titik tumpu digeser <b>10 cm mendekati beban</b>, maka gaya kuasa baru yang diperlukan menjadi ....',
+          options: [
+            '200 N',
+            '225 N',
+            '250 N',
+            '450 N'
+          ],
+          answer: 1,
+          explanation: 'Setelah titik tumpu digeser 10 cm mendekati beban:<br>• Lengan beban baru <i>l<sub>b</sub></i> = 50 &minus; 10 = 40 cm<br>• Lengan kuasa baru <i>l<sub>k</sub></i> = 200 &minus; 40 = 160 cm.<br>Gaya kuasa baru: <i>F</i> = (900 &times; 40) / 160 = 36.000 / 160 = <b>225 N</b>.'
+        },
+        {
+          id: 31,
+          chapter: 'Pesawat Sederhana',
+          subtopic: 'Contoh Alat Prinsip Tuas',
+          text: 'Perhatikan daftar peralatan rumah tangga dan perkakas berikut:<br>(1) Gunting<br>(2) Gerobak dorong beroda satu<br>(3) Pinset<br>(4) Pembuka tutup botol<br>(5) Sekop pasir<br>Alat-alat yang bekerja berdasarkan prinsip <b>tuas jenis ketiga</b> (titik kuasa berada di antara titik tumpu dan titik beban) ditunjukkan oleh nomor ....',
+          options: [
+            '(1) dan (2)',
+            '(2) dan (4)',
+            '(3) dan (5)',
+            '(1) dan (4)'
+          ],
+          answer: 2,
+          explanation: '• Gunting (1) = tuas jenis pertama (tumpu di tengah).<br>• Gerobak dorong (2) &amp; pembuka tutup botol (4) = tuas jenis kedua (beban di tengah).<br>• <b>Pinset (3) &amp; sekop pasir (5) = tuas jenis ketiga (kuasa di tengah)</b>.'
+        },
+        {
+          id: 32,
+          chapter: 'Pesawat Sederhana',
+          subtopic: 'Keuntungan Mekanis Bidang Miring',
+          text: 'Perhatikan gambar papan bidang miring yang digunakan untuk menaikkan peti ke atas bak mobil setinggi 1,2 meter berikut! Jika panjang papan miring tersebut 4,8 meter, keuntungan mekanis bidang miring tersebut adalah ....',
+          visual: `
+            <svg width="330" height="165" viewBox="0 0 330 165" class="max-w-full">
+              <line x1="20" y1="140" x2="310" y2="140" stroke="#334155" stroke-width="2"/>
+              <polygon points="45,140 265,140 265,55" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
+              <rect x="135" y="75" width="34" height="23" rx="4" fill="#16a34a" transform="rotate(-21.1 152 86)"/>
+              <text x="142" y="81" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a" transform="rotate(-21.1 142 81)">s = 4,8 m</text>
+              <text x="274" y="102" text-anchor="start" font-size="12" font-weight="800" fill="#0f172a">h = 1,2 m</text>
+            </svg>
+          `,
+          options: [
+            '2',
+            '3',
+            '4',
+            '6'
+          ],
+          answer: 2,
+          explanation: 'Keuntungan mekanis bidang miring: <i>KM</i> = <i>s</i> / <i>h</i> = 4,8 / 1,2 = <b>4</b>.'
+        },
+        {
+          id: 33,
+          chapter: 'Pesawat Sederhana',
+          subtopic: 'Hitungan Gaya Bidang Miring',
+          text: 'Sebuah drum berisi oli dengan berat 1.000 N dinaikkan ke atas truk menggunakan papan bidang miring licin sepanjang 4 meter. Jika tinggi bak truk dari tanah adalah 1,6 meter, gaya dorong minimal yang dibutuhkan adalah ....',
+          options: [
+            '250 N',
+            '400 N',
+            '500 N',
+            '625 N'
+          ],
+          answer: 1,
+          explanation: 'Gaya dorong pada bidang miring licin: <i>F</i> = (<i>w &times; h</i>) / <i>s</i> = (1.000 &times; 1,6) / 4 = 1.600 / 4 = <b>400 N</b>.'
+        },
+        {
+          id: 34,
+          chapter: 'Pesawat Sederhana',
+          subtopic: 'Hitungan Panjang Papan Bidang Miring',
+          text: 'Seorang pekerja hanya mampu memberikan gaya dorong maksimal sebesar 250 N untuk menaikkan beban bermassa 75 kg ke atas panggung setinggi 2 meter (<i>g</i> = 10 m/s<sup>2</sup>). Panjang papan bidang miring licin minimal yang harus disiapkan adalah ....',
+          options: [
+            '4 meter',
+            '5 meter',
+            '6 meter',
+            '7,5 meter'
+          ],
+          answer: 2,
+          explanation: 'Berat beban <i>w</i> = 75 &times; 10 = 750 N.<br>Panjang papan <i>s</i> = (<i>w &times; h</i>) / <i>F</i> = (750 &times; 2) / 250 = 1.500 / 250 = <b>6 meter</b>.'
+        },
+        {
+          id: 35,
+          chapter: 'Pesawat Sederhana',
+          subtopic: 'Usaha pada Bidang Miring',
+          text: 'Sebuah peti bermassa 40 kg didorong menaiki bidang miring licin sepanjang 5 meter hingga mencapai ketinggian 1,5 meter (<i>g</i> = 10 m/s<sup>2</sup>). Besar usaha yang dilakukan untuk memindahkan peti tersebut ke puncak bidang miring adalah ....',
+          options: [
+            '120 joule',
+            '300 joule',
+            '600 joule',
+            '2.000 joule'
+          ],
+          answer: 2,
+          explanation: 'Usaha pada bidang miring licin sama dengan perubahan energi potensial beban:<br><i>W</i> = <i>w &times; h</i> = (40 &times; 10) &times; 1,5 = 400 &times; 1,5 = <b>600 joule</b>.'
+        },
+        {
+          id: 36,
+          chapter: 'Pesawat Sederhana',
+          subtopic: 'Katrol Ganda / Majemuk',
+          text: 'Perhatikan gambar sistem katrol ganda (majemuk) yang memiliki 4 segmen tali penopang beban di bawah ini! Jika berat beban <i>w</i> = 800 N ditarik ke atas dengan gaya kuasa <i>F</i>, nilai keuntungan mekanis dan gaya kuasa <i>F</i> berturut-turut adalah ....',
+          visual: `
+            <svg width="230" height="220" viewBox="0 0 230 220" class="max-w-full">
+              <rect x="65" y="12" width="100" height="10" rx="3" fill="#334155"/>
+              <circle cx="115" cy="52" r="22" fill="#e2e8f0" stroke="#475569" stroke-width="2.5"/>
+              <circle cx="115" cy="52" r="5" fill="#0f172a"/>
+              <line x1="115" y1="22" x2="115" y2="52" stroke="#0f172a" stroke-width="2.5"/>
+              <circle cx="115" cy="128" r="22" fill="#e2e8f0" stroke="#475569" stroke-width="2.5"/>
+              <circle cx="115" cy="128" r="5" fill="#0f172a"/>
+              <line x1="93" y1="52" x2="93" y2="128" stroke="#16a34a" stroke-width="2.2"/>
+              <line x1="104" y1="22" x2="104" y2="128" stroke="#16a34a" stroke-width="2.2"/>
+              <line x1="126" y1="52" x2="126" y2="128" stroke="#16a34a" stroke-width="2.2"/>
+              <line x1="137" y1="52" x2="137" y2="128" stroke="#16a34a" stroke-width="2.2"/>
+              <line x1="137" y1="52" x2="178" y2="145" stroke="#dc2626" stroke-width="2.2"/>
+              <polygon points="178,152 172,140 183,142" fill="#dc2626"/>
+              <text x="188" y="148" font-size="12" font-weight="800" fill="#dc2626">F = ?</text>
+              <line x1="115" y1="150" x2="115" y2="168" stroke="#0f172a" stroke-width="2.5"/>
+              <rect x="85" y="168" width="60" height="36" rx="6" fill="#2563eb"/>
+              <text x="115" y="190" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">w = 800 N</text>
+            </svg>
+          `,
+          options: [
+            'KM = 2 dan F = 400 N',
+            'KM = 3 dan F = 266,7 N',
+            'KM = 4 dan F = 200 N',
+            'KM = 5 dan F = 160 N'
+          ],
+          answer: 2,
+          explanation: 'Jumlah tali yang menopang katrol bergerak ada 4 segmen, sehingga <b>KM = 4</b>.<br>Gaya kuasa: <i>F</i> = <i>w</i> / KM = 800 / 4 = <b>200 N</b>.'
+        },
+        {
+          id: 37,
+          chapter: 'Pesawat Sederhana',
+          subtopic: 'Kesetimbangan Jungkat-jungkit',
+          text: 'Dua anak bermain jungkat-jungkit di taman bermain. Anak pertama memiliki massa 35 kg duduk pada jarak 1,6 meter di sebelah kiri titik tumpu. Jika anak kedua bermassa 28 kg duduk di sebelah kanan titik tumpu, jarak duduk anak kedua dari titik tumpu agar jungkat-jungkit setimbang adalah ....',
+          options: [
+            '1,5 meter',
+            '1,8 meter',
+            '2,0 meter',
+            '2,4 meter'
+          ],
+          answer: 2,
+          explanation: 'Syarat kesetimbangan jungkat-jungkit:<br><i>m</i><sub>1</sub> &times; <i>l</i><sub>1</sub> = <i>m</i><sub>2</sub> &times; <i>l</i><sub>2</sub><br>35 &times; 1,6 = 28 &times; <i>l</i><sub>2</sub> &rArr; 56 = 28 <i>l</i><sub>2</sub> &rArr; <i>l</i><sub>2</sub> = 56 / 28 = <b>2,0 meter</b>.'
+        },
+        {
+          id: 38,
+          chapter: 'Pesawat Sederhana',
+          subtopic: 'Katrol Tetap',
+          text: 'Perhatikan gambar seseorang yang menimba air menggunakan katrol tetap di bawah ini! Jika massa ember berisi air adalah 15 kg dan percepatan gravitasi <i>g</i> = 10 m/s<sup>2</sup>, besar gaya tarik <i>F</i> dan keuntungan mekanis katrol tersebut adalah ....',
+          visual: `
+            <svg width="220" height="205" viewBox="0 0 220 205" class="max-w-full">
+              <rect x="65" y="14" width="90" height="10" rx="3" fill="#334155"/>
+              <line x1="110" y1="24" x2="110" y2="58" stroke="#0f172a" stroke-width="2.5"/>
+              <circle cx="110" cy="58" r="24" fill="#e2e8f0" stroke="#475569" stroke-width="2.5"/>
+              <circle cx="110" cy="58" r="5" fill="#0f172a"/>
+              <line x1="86" y1="58" x2="86" y2="142" stroke="#16a34a" stroke-width="2.2"/>
+              <rect x="64" y="142" width="44" height="38" rx="6" fill="#2563eb"/>
+              <text x="86" y="165" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">15 kg</text>
+              <line x1="134" y1="58" x2="152" y2="145" stroke="#dc2626" stroke-width="2.2"/>
+              <polygon points="153,152 146,141 157,140" fill="#dc2626"/>
+              <text x="166" y="146" font-size="12" font-weight="800" fill="#dc2626">F = ?</text>
+            </svg>
+          `,
+          options: [
+            'F = 75 N dan KM = 2',
+            'F = 150 N dan KM = 1',
+            'F = 150 N dan KM = 2',
+            'F = 300 N dan KM = 1'
+          ],
+          answer: 1,
+          explanation: 'Katrol tetap memiliki <b>KM = 1</b>. Berat beban <i>w</i> = 15 &times; 10 = 150 N, sehingga gaya tarik <i>F</i> = <i>w</i> / 1 = <b>150 N</b>.'
+        },
+        {
+          id: 39,
+          chapter: 'Pesawat Sederhana',
+          subtopic: 'Perbandingan KM Pesawat Sederhana',
+          text: 'Perhatikan tiga pesawat sederhana berikut:<br>• <b>Tuas</b>: lengan kuasa 180 cm dan lengan beban 45 cm.<br>• <b>Bidang miring</b>: panjang papan 6 m dan tinggi 1,2 m.<br>• <b>Katrol bebas tunggal</b>: digunakan mengangkat beban 300 N.<br>Urutan pesawat sederhana dari yang memiliki <b>keuntungan mekanis terbesar ke terkecil</b> adalah ....',
+          options: [
+            'Bidang miring &ndash; Tuas &ndash; Katrol bebas tunggal',
+            'Tuas &ndash; Bidang miring &ndash; Katrol bebas tunggal',
+            'Katrol bebas tunggal &ndash; Tuas &ndash; Bidang miring',
+            'Bidang miring &ndash; Katrol bebas tunggal &ndash; Tuas'
+          ],
+          answer: 0,
+          explanation: 'Hitung masing-masing KM:<br>• <b>Bidang miring</b>: <i>KM</i> = 6 / 1,2 = <b>5</b><br>• <b>Tuas</b>: <i>KM</i> = 180 / 45 = <b>4</b><br>• <b>Katrol bebas tunggal</b>: <i>KM</i> = <b>2</b><br>Urutan dari terbesar ke terkecil: <b>Bidang miring (5) &ndash; Tuas (4) &ndash; Katrol bebas tunggal (2)</b>.'
+        },
+        {
+          id: 40,
+          chapter: 'Pesawat Sederhana',
+          subtopic: 'Menghitung KM Masing-masing Benda',
+          text: 'Perhatikan dua alat yang sedang digunakan pada ilustrasi di bawah ini! Nilai keuntungan mekanis dari <b>Alat P</b> dan <b>Alat Q</b> secara berturut-turut adalah ....',
+          visual: `
+            <svg width="450" height="145" viewBox="0 0 450 145" class="max-w-full">
+              <!-- Alat P -->
+              <rect x="10" y="10" width="205" height="125" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="112" y="32" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">Alat P (Pengungkit)</text>
+              <line x1="30" y1="68" x2="195" y2="68" stroke="#334155" stroke-width="3"/>
+              <polygon points="75,68 68,82 82,82" fill="#16a34a"/>
+              <text x="112" y="104" text-anchor="middle" font-size="11" fill="#334155">Beban w = 1.200 N</text>
+              <text x="112" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">Kuasa F = 240 N</text>
+
+              <!-- Alat Q -->
+              <rect x="235" y="10" width="205" height="125" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="337" y="32" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">Alat Q (Bidang Miring)</text>
+              <polygon points="265,86 405,86 405,46" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+              <text x="337" y="104" text-anchor="middle" font-size="11" fill="#334155">Beban w = 900 N</text>
+              <text x="337" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">Gaya F = 300 N</text>
+            </svg>
+          `,
+          options: [
+            'KM Alat P = 4 dan KM Alat Q = 3',
+            'KM Alat P = 5 dan KM Alat Q = 3',
+            'KM Alat P = 5 dan KM Alat Q = 4',
+            'KM Alat P = 6 dan KM Alat Q = 3'
+          ],
+          answer: 1,
+          explanation: 'Keuntungan mekanis dirumuskan <i>KM</i> = <i>w</i> / <i>F</i>:<br>• <b>Alat P</b>: <i>KM</i> = 1.200 / 240 = <b>5</b><br>• <b>Alat Q</b>: <i>KM</i> = 900 / 300 = <b>3</b>.'
+        }
+      ];
+
+      // State Aplikasi CBT
+      const state = {
+        currentIndex: 0,
+        answers: new Array(QUESTIONS.length).fill(null),
+        doubts: new Array(QUESTIONS.length).fill(false),
+        timeLeftSeconds: 120 * 60, // 120:00 menit
+        timerInterval: null,
+        studentName: 'Peserta Ujian',
+        studentClass: 'VIII',
+        isSubmitted: false
+      };
+
+      // ==================== MODAL KONFIRMASI ====================
+      function showModal(config) {
+        const modal = document.getElementById('customModal');
+        const titleEl = document.getElementById('modalTitle');
+        const bodyEl = document.getElementById('modalBody');
+        const cancelBtn = document.getElementById('modalCancelBtn');
+        const confirmBtn = document.getElementById('modalConfirmBtn');
+
+        titleEl.textContent = config.title;
+        bodyEl.innerHTML = config.bodyHtml;
+        cancelBtn.style.display = config.showCancel === false ? 'none' : 'inline-flex';
+        confirmBtn.textContent = config.confirmText || 'Ya, Lanjutkan';
+
+        cancelBtn.onclick = function () {
+          closeModal();
+        };
+        confirmBtn.onclick = function () {
+          closeModal();
+          if (typeof config.onConfirm === 'function') {
+            config.onConfirm();
+          }
+        };
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModal() {
+        const modal = document.getElementById('customModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // ==================== MULAI UJIAN & TIMER ====================
+      function startExam() {
+        const nameInput = document.getElementById('studentNameInput');
+        const classInput = document.getElementById('studentClassInput');
+
+        const rawName = nameInput ? nameInput.value.trim() : '';
+        const rawClass = classInput ? classInput.value.trim() : '';
+
+        state.studentName = rawName || 'Peserta Ujian';
+        state.studentClass = rawClass || 'VIII';
+
+        document.getElementById('headerStudentInfo').textContent = state.studentName + ' (' + state.studentClass + ')';
+        document.getElementById('welcomeScreen').classList.add('hidden');
+        document.getElementById('examScreen').classList.remove('hidden');
+
+        renderQuestion();
+        renderNavigationGrids();
+        startTimer();
+      }
+
+      function startTimer() {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+        }
+        updateTimerUI();
+        state.timerInterval = setInterval(function () {
+          if (state.timeLeftSeconds <= 0) {
+            clearInterval(state.timerInterval);
+            submitExam(true);
+            return;
+          }
+          state.timeLeftSeconds--;
+          updateTimerUI();
+        }, 1000);
+      }
+
+      function updateTimerUI() {
+        const totalMinutes = Math.floor(state.timeLeftSeconds / 60);
+        const seconds = state.timeLeftSeconds % 60;
+        const formatted = String(totalMinutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+
+        const display = document.getElementById('timerDisplay');
+        const box = document.getElementById('timerBox');
+        display.textContent = formatted;
+
+        if (state.timeLeftSeconds <= 300) {
+          box.classList.remove('bg-slate-50', 'border-slate-200', 'text-slate-800');
+          box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-700');
+        }
+      }
+
+      // ==================== RENDER SOAL & INTERAKSI ====================
+      function renderQuestion() {
+        const q = QUESTIONS[state.currentIndex];
+        const selectedAns = state.answers[state.currentIndex];
+        const isDoubt = state.doubts[state.currentIndex];
+
+        document.getElementById('currentQuestionNumber').textContent = q.id;
+        document.getElementById('currentQuestionTag').textContent = q.chapter + ' • ' + q.subtopic;
+        document.getElementById('questionText').innerHTML = q.text;
+
+        // Ilustrasi SVG
+        const visualEl = document.getElementById('questionVisual');
+        if (q.visual) {
+          visualEl.innerHTML = q.visual;
+          visualEl.classList.remove('hidden');
+        } else {
+          visualEl.innerHTML = '';
+          visualEl.classList.add('hidden');
+        }
+
+        // Tombol Hapus Jawaban
+        const clearBtn = document.getElementById('clearChoiceBtn');
+        if (selectedAns !== null) {
+          clearBtn.classList.remove('hidden');
+          clearBtn.classList.add('inline-flex');
+        } else {
+          clearBtn.classList.add('hidden');
+          clearBtn.classList.remove('inline-flex');
+        }
+
+        // Render Pilihan Ganda A, B, C, D
+        const letters = ['A', 'B', 'C', 'D'];
+        const optionsContainer = document.getElementById('optionsContainer');
+        optionsContainer.innerHTML = '';
+
+        q.options.forEach(function (opt, idx) {
+          const isSelected = selectedAns === idx;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'group w-full text-left p-3.5 sm:p-4 rounded-xl border transition flex items-start gap-3.5 cursor-pointer ' +
+            (isSelected
+              ? 'border-green-600 bg-green-50/70 ring-1 ring-green-600'
+              : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50');
+
+          const badgeClass = isSelected
+            ? 'bg-green-600 text-white border-green-600'
+            : 'bg-white text-slate-700 border-slate-300 group-hover:border-slate-400';
+
+          btn.innerHTML =
+            '<span class="w-8 h-8 rounded-full border text-xs sm:text-sm font-extrabold flex items-center justify-center shrink-0 transition ' + badgeClass + '">' +
+              letters[idx] +
+            '</span>' +
+            '<span class="pt-1 text-sm sm:text-[15px] text-slate-800 font-medium leading-relaxed">' +
+              opt +
+            '</span>';
+
+          btn.addEventListener('click', function () {
+            selectOption(idx);
+          });
+
+          optionsContainer.appendChild(btn);
+        });
+
+        // Tombol Navigasi Bawah
+        document.getElementById('prevBtn').disabled = state.currentIndex === 0;
+
+        const nextBtn = document.getElementById('nextBtn');
+        const nextBtnLabel = document.getElementById('nextBtnLabel');
+        const nextBtnArrow = document.getElementById('nextBtnArrow');
+
+        if (state.currentIndex === QUESTIONS.length - 1) {
+          nextBtn.className = 'px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer';
+          nextBtnLabel.textContent = 'Selesai Ujian';
+          nextBtnArrow.innerHTML = '&#10003;';
+        } else {
+          nextBtn.className = 'px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer';
+          nextBtnLabel.textContent = 'Selanjutnya';
+          nextBtnArrow.innerHTML = '&rarr;';
+        }
+
+        // Status Ragu-ragu
+        const doubtBtn = document.getElementById('doubtToggleBtn');
+        const doubtDot = document.getElementById('doubtIndicatorDot');
+        if (isDoubt) {
+          doubtBtn.className = 'px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer';
+          doubtDot.className = 'w-3 h-3 rounded-full bg-[#FACC15] ring-2 ring-amber-200 transition';
+        } else {
+          doubtBtn.className = 'px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer';
+          doubtDot.className = 'w-3 h-3 rounded-full border-2 border-slate-300 bg-white transition';
+        }
+      }
+
+      function selectOption(optionIdx) {
+        state.answers[state.currentIndex] = optionIdx;
+        renderQuestion();
+        renderNavigationGrids();
+      }
+
+      function clearCurrentAnswer() {
+        state.answers[state.currentIndex] = null;
+        renderQuestion();
+        renderNavigationGrids();
+      }
+
+      function toggleDoubt() {
+        state.doubts[state.currentIndex] = !state.doubts[state.currentIndex];
+        renderQuestion();
+        renderNavigationGrids();
+      }
+
+      function navigateQuestion(step) {
+        if (step === 1 && state.currentIndex === QUESTIONS.length - 1) {
+          confirmSubmitExam();
+          return;
+        }
+        const nextIdx = state.currentIndex + step;
+        if (nextIdx >= 0 && nextIdx < QUESTIONS.length) {
+          state.currentIndex = nextIdx;
+          renderQuestion();
+          renderNavigationGrids();
+        }
+      }
+
+      function jumpToQuestion(idx) {
+        state.currentIndex = idx;
+        renderQuestion();
+        renderNavigationGrids();
+        toggleMobileDrawer(false);
+      }
+
+      // ==================== NAVIGASI 40 NOMOR (PUTIH, HIJAU, TITIK KUNING, RING BIRU) ====================
+      function renderSingleGrid(container) {
+        container.innerHTML = '';
+
+        const answeredCount = state.answers.filter(function (a) { return a !== null; }).length;
+        const doubtCount = state.doubts.filter(Boolean).length;
+        const emptyCount = QUESTIONS.length - answeredCount;
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2.5 place-items-center';
+
+        QUESTIONS.forEach(function (q, idx) {
+          const isAnswered = state.answers[idx] !== null;
+          const isDoubt = state.doubts[idx];
+          const isActive = state.currentIndex === idx;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          // Lingkaran putih (belum diisi) vs hijau (sudah diisi)
+          const baseClass = isAnswered
+            ? 'bg-green-600 border-green-600 text-white hover:bg-green-700'
+            : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50';
+
+          // Ring biru di sekeliling lingkaran nomor aktif
+          const activeClass = isActive ? 'ring-2 ring-offset-2 ring-blue-600' : '';
+
+          btn.className = 'relative w-10 h-10 rounded-full border text-xs font-extrabold flex items-center justify-center transition cursor-pointer ' + baseClass + ' ' + activeClass;
+          btn.textContent = q.id;
+
+          // Titik kuning (#FACC15, ukuran 10px, border putih 2px) di sudut kanan atas jika ragu-ragu
+          if (isDoubt) {
+            const dot = document.createElement('span');
+            dot.className = 'absolute -top-0.5 -right-0.5 w-[10px] h-[10px] rounded-full bg-[#FACC15] border-2 border-white shadow-2xs';
+            dot.title = 'Ragu-ragu';
+            btn.appendChild(dot);
+          }
+
+          btn.addEventListener('click', function () {
+            jumpToQuestion(idx);
+          });
+
+          grid.appendChild(btn);
+        });
+
+        container.appendChild(grid);
+
+        // Legenda Status di bawah grid
+        const legend = document.createElement('div');
+        legend.className = 'mt-5 pt-4 border-t border-slate-100 space-y-2.5 text-xs text-slate-600';
+        legend.innerHTML =
+          '<div class="flex items-center justify-between">' +
+            '<div class="flex items-center gap-2.5">' +
+              '<span class="w-5 h-5 rounded-full bg-white border border-slate-300 inline-block shrink-0"></span>' +
+              '<span>Belum diisi</span>' +
+            '</div>' +
+            '<span class="font-bold text-slate-900">' + emptyCount + '</span>' +
+          '</div>' +
+          '<div class="flex items-center justify-between">' +
+            '<div class="flex items-center gap-2.5">' +
+              '<span class="w-5 h-5 rounded-full bg-green-600 border border-green-600 inline-block shrink-0"></span>' +
+              '<span>Sudah diisi</span>' +
+            '</div>' +
+            '<span class="font-bold text-slate-900">' + answeredCount + '</span>' +
+          '</div>' +
+          '<div class="flex items-center justify-between">' +
+            '<div class="flex items-center gap-2.5">' +
+              '<span class="relative w-5 h-5 rounded-full bg-white border border-slate-300 inline-block shrink-0">' +
+                '<span class="absolute -top-0.5 -right-0.5 w-[10px] h-[10px] rounded-full bg-[#FACC15] border-2 border-white"></span>' +
+              '</span>' +
+              '<span>Ragu-ragu</span>' +
+            '</div>' +
+            '<span class="font-bold text-slate-900">' + doubtCount + '</span>' +
+          '</div>';
+
+        container.appendChild(legend);
+      }
+
+      function renderNavigationGrids() {
+        renderSingleGrid(document.getElementById('desktopNavContainer'));
+        renderSingleGrid(document.getElementById('mobileNavContent'));
+
+        const answeredCount = state.answers.filter(function (a) { return a !== null; }).length;
+        document.getElementById('desktopProgressText').textContent = answeredCount + ' / 40 Terisi';
+        document.getElementById('mobileAnsweredBadge').textContent = answeredCount + '/40';
+      }
+
+      function toggleMobileDrawer(open) {
+        const drawer = document.getElementById('mobileNavDrawer');
+        if (open) {
+          drawer.classList.remove('hidden');
+        } else {
+          drawer.classList.add('hidden');
+        }
+      }
+
+      // ==================== PENGUMPULAN & PENILAIAN ====================
+      function confirmSubmitExam() {
+        const answeredCount = state.answers.filter(function (a) { return a !== null; }).length;
+        const emptyCount = QUESTIONS.length - answeredCount;
+        const doubtCount = state.doubts.filter(Boolean).length;
+
+        showModal({
+          title: 'Selesaikan & Kumpulkan Ujian?',
+          bodyHtml:
+            '<div class="space-y-1.5">' +
+              '<p>&bull; Soal terjawab: <b>' + answeredCount + ' soal</b></p>' +
+              '<p>&bull; Ditandai ragu-ragu: <b>' + doubtCount + ' soal</b></p>' +
+              '<p>&bull; Belum diisi: <b>' + emptyCount + ' soal</b></p>' +
+              '<p class="pt-2 text-slate-500">Apakah Anda yakin ingin mengakhiri ujian dan melihat hasil nilai beserta pembahasan?</p>' +
+            '</div>',
+          showCancel: true,
+          confirmText: 'Ya, Selesai & Lihat Nilai',
+          onConfirm: function () {
+            submitExam(false);
+          }
+        });
+      }
+
+      function submitExam(isAutoTimeout) {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+        }
+        state.isSubmitted = true;
+
+        if (isAutoTimeout) {
+          showModal({
+            title: 'Waktu Ujian Habis',
+            bodyHtml: '<p>Alokasi waktu 120 menit telah berakhir. Jawaban Anda otomatis dikumpulkan oleh sistem.</p>',
+            showCancel: false,
+            confirmText: 'Lihat Hasil'
+          });
+        }
+
+        const elapsedSec = (120 * 60) - state.timeLeftSeconds;
+        const eMin = Math.floor(elapsedSec / 60);
+        const eSec = elapsedSec % 60;
+        document.getElementById('resultTimeSpent').textContent = eMin + ' menit ' + eSec + ' detik';
+
+        let correct = 0;
+        let wrong = 0;
+        let empty = 0;
+        const doubtTotal = state.doubts.filter(Boolean).length;
+
+        const chapterStats = {
+          'Sel & Sistem Organ': { total: 0, correct: 0 },
+          'Usaha & Energi': { total: 0, correct: 0 },
+          'Pesawat Sederhana': { total: 0, correct: 0 }
+        };
+
+        QUESTIONS.forEach(function (q, idx) {
+          if (!chapterStats[q.chapter]) {
+            chapterStats[q.chapter] = { total: 0, correct: 0 };
+          }
+          chapterStats[q.chapter].total++;
+
+          const ans = state.answers[idx];
+          if (ans === null) {
+            empty++;
+          } else if (ans === q.answer) {
+            correct++;
+            chapterStats[q.chapter].correct++;
+          } else {
+            wrong++;
+          }
+        });
+
+        const score = ((correct / QUESTIONS.length) * 100).toFixed(1).replace('.0', '');
+
+        document.getElementById('resultStudentName').textContent = state.studentName + ' (' + state.studentClass + ')';
+        document.getElementById('finalScoreValue').textContent = score;
+        document.getElementById('statCorrect').textContent = correct;
+        document.getElementById('statWrong').textContent = wrong;
+        document.getElementById('statEmpty').textContent = empty;
+        document.getElementById('statDoubt').textContent = doubtTotal;
+
+        const numScore = parseFloat(score);
+        let predicate = 'Perlu Pendalaman Materi';
+        if (numScore >= 90) predicate = 'Sangat Baik (Istimewa)';
+        else if (numScore >= 75) predicate = 'Baik (Tuntas KKTP)';
+        else if (numScore >= 60) predicate = 'Cukup (Perlu Latihan)';
+        document.getElementById('scorePredicate').textContent = 'Predikat: ' + predicate;
+
+        // Render Analisis per Bab
+        const topicContainer = document.getElementById('topicAnalysisContainer');
+        topicContainer.innerHTML = Object.entries(chapterStats).map(function (entry) {
+          const chapter = entry[0];
+          const data = entry[1];
+          const pct = Math.round((data.correct / data.total) * 100);
+          const barColor = pct >= 75 ? 'bg-green-600' : pct >= 50 ? 'bg-amber-400' : 'bg-rose-500';
+          return (
+            '<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">' +
+              '<div class="text-xs font-extrabold text-slate-900">' + chapter + '</div>' +
+              '<div class="mt-1 flex items-center justify-between text-xs text-slate-600 font-semibold">' +
+                '<span>' + data.correct + ' dari ' + data.total + ' soal benar</span>' +
+                '<span>' + pct + '%</span>' +
+              '</div>' +
+              '<div class="mt-2.5 w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">' +
+                '<div class="h-full rounded-full ' + barColor + '" style="width: ' + pct + '%"></div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        document.getElementById('examScreen').classList.add('hidden');
+        document.getElementById('resultScreen').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        renderReviewList('all');
+      }
+
+      function filterReview(mode) {
+        const btnMap = {
+          all: document.getElementById('filterAllBtn'),
+          wrong: document.getElementById('filterWrongBtn'),
+          correct: document.getElementById('filterCorrectBtn')
+        };
+
+        Object.keys(btnMap).forEach(function (key) {
+          const btn = btnMap[key];
+          if (key === mode) {
+            btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white cursor-pointer';
+          } else {
+            btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer';
+          }
+        });
+
+        renderReviewList(mode);
+      }
+
+      function renderReviewList(mode) {
+        const letters = ['A', 'B', 'C', 'D'];
+        const container = document.getElementById('reviewListContainer');
+
+        const filtered = QUESTIONS.map(function (q, idx) {
+          return { q: q, idx: idx };
+        }).filter(function (item) {
+          const ans = state.answers[item.idx];
+          if (mode === 'correct') return ans === item.q.answer;
+          if (mode === 'wrong') return ans !== item.q.answer;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML =
+            '<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">' +
+              'Tidak ada soal pada kategori filter ini.' +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = filtered.map(function (item) {
+          const q = item.q;
+          const userAns = state.answers[item.idx];
+          const isCorrect = userAns === q.answer;
+          const isEmpty = userAns === null;
+
+          const statusBadge = isCorrect
+            ? '<span class="px-2.5 py-1 rounded-lg bg-green-50 text-green-700 border border-green-200 text-xs font-bold">&#10003; Benar</span>'
+            : isEmpty
+            ? '<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">&bull; Kosong</span>'
+            : '<span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">&#10005; Salah</span>';
+
+          const optionsHTML = q.options.map(function (opt, oIdx) {
+            let style = 'border-slate-200 bg-white text-slate-700';
+            let tag = '';
+
+            if (oIdx === q.answer) {
+              style = 'border-green-600 bg-green-50/80 text-green-950 font-semibold';
+              tag = '<span class="ml-auto text-[11px] font-bold text-green-700 shrink-0">Kunci Jawaban</span>';
+            } else if (oIdx === userAns && !isCorrect) {
+              style = 'border-rose-400 bg-rose-50/80 text-rose-950 font-semibold';
+              tag = '<span class="ml-auto text-[11px] font-bold text-rose-700 shrink-0">Pilihanmu</span>';
+            }
+
+            return (
+              '<div class="px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center gap-3 ' + style + '">' +
+                '<span class="font-extrabold">' + letters[oIdx] + '.</span>' +
+                '<span>' + opt + '</span>' +
+                tag +
+              '</div>'
+            );
+          }).join('');
+
+          const visualBlock = q.visual
+            ? '<div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-center overflow-x-auto">' + q.visual + '</div>'
+            : '';
+
+          return (
+            '<article class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-2xs">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-slate-100">' +
+                '<div class="flex items-center gap-2">' +
+                  '<span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold">No. ' + q.id + '</span>' +
+                  '<span class="text-xs font-semibold text-slate-500">' + q.chapter + ' &bull; ' + q.subtopic + '</span>' +
+                '</div>' +
+                statusBadge +
+              '</div>' +
+              '<div class="mt-4 text-sm sm:text-[15px] text-slate-800 leading-relaxed">' + q.text + '</div>' +
+              visualBlock +
+              '<div class="mt-4 space-y-2">' + optionsHTML + '</div>' +
+              '<div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">' +
+                '<div class="font-extrabold text-slate-900 mb-1">Pembahasan:</div>' +
+                '<div>' + q.explanation + '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function resetExam() {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+        }
+        state.currentIndex = 0;
+        state.answers = new Array(QUESTIONS.length).fill(null);
+        state.doubts = new Array(QUESTIONS.length).fill(false);
+        state.timeLeftSeconds = 120 * 60;
+        state.timerInterval = null;
+        state.isSubmitted = false;
+
+        document.getElementById('timerBox').className = 'flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-800';
+        document.getElementById('resultScreen').classList.add('hidden');
+        document.getElementById('welcomeScreen').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ==================== PEMASANGAN EVENT LISTENER EKSPLISIT ====================
+      document.addEventListener('DOMContentLoaded', function () {
+        document.getElementById('btn-start').addEventListener('click', startExam);
+        document.getElementById('prevBtn').addEventListener('click', function () { navigateQuestion(-1); });
+        document.getElementById('nextBtn').addEventListener('click', function () { navigateQuestion(1); });
+        document.getElementById('doubtToggleBtn').addEventListener('click', toggleDoubt);
+        document.getElementById('clearChoiceBtn').addEventListener('click', clearCurrentAnswer);
+        document.getElementById('headerFinishBtn').addEventListener('click', confirmSubmitExam);
+
+        document.getElementById('openMobileDrawerBtn').addEventListener('click', function () { toggleMobileDrawer(true); });
+        document.getElementById('closeMobileDrawerBtn').addEventListener('click', function () { toggleMobileDrawer(false); });
+        document.getElementById('mobileDrawerBackdrop').addEventListener('click', function () { toggleMobileDrawer(false); });
+
+        document.getElementById('filterAllBtn').addEventListener('click', function () { filterReview('all'); });
+        document.getElementById('filterWrongBtn').addEventListener('click', function () { filterReview('wrong'); });
+        document.getElementById('filterCorrectBtn').addEventListener('click', function () { filterReview('correct'); });
+        document.getElementById('resetExamBtn').addEventListener('click', resetExam);
+      });
+    })();
+  </script>
+</body>
+</html>
