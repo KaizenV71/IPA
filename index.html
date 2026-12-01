@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi CBT ASAS Ganjil IPA Kelas VIII</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Format pecahan fisika/matematika */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.9em;
+      line-height: 1.05;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 3px 1px 3px;
+    }
+    .frac > span:last-child {
+      padding: 1px 3px 0 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- ==================== MODAL KONFIRMASI / NOTIFIKASI (PENGGANTI ALERT/CONFIRM) ==================== -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-md w-full p-6 fade-in">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Konfirmasi Selesai Ujian</h3>
+          <div id="modalBody" class="mt-2 text-sm text-slate-600 leading-relaxed"></div>
+        </div>
+      </div>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="modalCancelBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition cursor-pointer">
+          Batal
+        </button>
+        <button id="modalConfirmBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 shadow-xs transition cursor-pointer">
+          Ya, Kumpulkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER NAVIGASI MOBILE ==================== -->
+  <div id="mobileNavDrawer" class="fixed inset-0 z-40 hidden lg:hidden">
+    <div onclick="toggleMobileDrawer(false)" class="fixed inset-0 bg-slate-900/35 backdrop-blur-xs"></div>
+    <div class="fixed right-0 top-0 bottom-0 w-80 max-w-[88vw] bg-white border-l border-slate-200 shadow-2xl flex flex-col z-10">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-slate-900 text-sm">Navigasi Nomor Soal</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Klik nomor untuk melompat cepat</p>
+        </div>
+        <button onclick="toggleMobileDrawer(false)" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="mobileNavContent" class="p-4 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== LAYAR AWAL (PERSIAPAN UJIAN) ==================== -->
+  <section id="welcomeScreen" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div class="max-w-2xl w-full bg-white border border-slate-200/90 rounded-3xl shadow-sm p-6 sm:p-10 fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-slate-100">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-xs font-bold tracking-wide uppercase">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          CBT Simulation System
+        </div>
+        <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">Tahun Pelajaran 2026/2027</span>
+      </div>
+
+      <div class="mt-6">
+        <p class="text-sm font-semibold text-emerald-600">SMP / MTs • Kurikulum Merdeka (Fase D)</p>
+        <h1 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
+          Simulasi ASAS Ganjil<br class="hidden sm:inline" /> Ilmu Pengetahuan Alam (IPA) Kelas VIII
+        </h1>
+        <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
+          Latihan soal interaktif 40 butir lengkap sesuai kisi-kisi resmi: <b>Sel &amp; Sistem Organ Tubuh</b> (No. 1–10), <b>Usaha &amp; Energi</b> (No. 11–25), serta <b>Pesawat Sederhana</b> (No. 26–40).
+        </p>
+      </div>
+
+      <!-- Info Ringkas -->
+      <div class="mt-6 grid grid-cols-3 gap-3">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+          <div class="text-xs text-slate-500 font-medium">Jumlah Soal</div>
+          <div class="mt-1 text-lg sm:text-xl font-extrabold text-slate-900">40 Butir</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+          <div class="text-xs text-slate-500 font-medium">Alokasi Waktu</div>
+          <div class="mt-1 text-lg sm:text-xl font-extrabold text-slate-900">120 Menit</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+          <div class="text-xs text-slate-500 font-medium">Bentuk Soal</div>
+          <div class="mt-1 text-lg sm:text-xl font-extrabold text-slate-900">Pilihan Ganda</div>
+        </div>
+      </div>
+
+      <!-- Input Nama Peserta -->
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="sm:col-span-2">
+          <label for="studentNameInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Lengkap Peserta</label>
+          <input id="studentNameInput" type="text" placeholder="Masukkan nama lengkap (atau kosongkan)" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
+        </div>
+        <div>
+          <label for="studentClassInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kelas</label>
+          <input id="studentClassInput" type="text" value="VIII - A" placeholder="Contoh: VIII-A" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
+        </div>
+      </div>
+
+      <!-- Panduan Indikator Navigasi -->
+      <div class="mt-6 p-4 rounded-2xl bg-white border border-slate-200">
+        <div class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Panduan Indikator Nomor Soal</div>
+        <div class="flex flex-wrap items-center gap-5 text-xs sm:text-sm text-slate-600">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-white border border-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center">1</span>
+            <span>Belum diisi (Putih)</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">2</span>
+            <span>Sudah diisi (Hijau)</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="relative w-7 h-7 rounded-full bg-white border border-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center">
+              3
+              <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-yellow-400 ring-2 ring-white"></span>
+            </span>
+            <span>Ragu-ragu (Titik Kuning)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-7 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-xs text-slate-500">Skor otomatis &amp; pembahasan lengkap step-by-step tampil setelah selesai.</p>
+        <button onclick="startExam()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>Mulai Simulasi Ujian</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LAYAR UTAMA UJIAN CBT ==================== -->
+  <div id="examScreen" class="hidden flex-1 flex flex-col">
+    <!-- Sticky Top Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-[70px] flex items-center justify-between gap-3">
+        <!-- Brand & Judul -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center shrink-0 shadow-xs">
+            IPA8
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-xs sm:text-sm md:text-base font-bold text-slate-900 truncate">
+              Simulasi ASAS Ganjil — Ilmu Pengetahuan Alam (IPA) Kelas VIII
+            </h1>
+            <p class="text-[11px] sm:text-xs text-slate-500 truncate">
+              Peserta: <span id="headerStudentInfo" class="font-semibold text-slate-700">Siswa Kelas VIII</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Timer & Tombol Selesai -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Timer -->
+          <div id="timerBox" class="flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-800">
+            <svg class="w-4 h-4 text-slate-500 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="timerDisplay" class="font-mono text-xs sm:text-sm font-bold tracking-tight">02:00:00</span>
+          </div>
+
+          <!-- Tombol Drawer Mobile -->
+          <button onclick="toggleMobileDrawer(true)" type="button" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+            </svg>
+            <span id="mobileAnsweredBadge">0/40</span>
+          </button>
+
+          <!-- Tombol Selesai Ujian -->
+          <button onclick="confirmSubmitExam()" type="button" class="px-3.5 py-2 sm:px-4 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
+            Selesai Ujian
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- Kolom Kiri: Area Soal Utama (8 Kolom di Desktop) -->
+      <div class="lg:col-span-8 flex flex-col gap-5">
+        <div class="bg-white border border-slate-200/90 rounded-2xl shadow-2xs p-5 sm:p-8">
+          <!-- Meta Bar Soal -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-extrabold">
+                Soal No. <span id="currentQuestionNumber">1</span>
+              </span>
+              <span id="currentQuestionTag" class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
+                Sel &amp; Sistem Organ Tubuh
+              </span>
+            </div>
+
+            <button id="clearChoiceBtn" onclick="clearCurrentAnswer()" type="button" class="hidden text-xs font-semibold text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition items-center gap-1 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              <span>Hapus Pilihan</span>
+            </button>
+          </div>
+
+          <!-- Teks Soal -->
+          <div id="questionText" class="mt-5 text-[15px] sm:text-base text-slate-800 leading-relaxed font-medium"></div>
+
+          <!-- Ilustrasi SVG / Visual -->
+          <div id="questionVisual" class="hidden mt-5 p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 flex justify-center overflow-x-auto"></div>
+
+          <!-- Pilihan Ganda A, B, C, D -->
+          <div id="optionsContainer" class="mt-6 space-y-3"></div>
+        </div>
+
+        <!-- Bar Kontrol Navigasi Bawah -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl shadow-2xs p-3.5 sm:p-4 flex items-center justify-between gap-2 sm:gap-4">
+          <button id="prevBtn" onclick="navigateQuestion(-1)" type="button" class="px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-bold hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1.5 cursor-pointer">
+            <span>←</span>
+            <span>Sebelumnya</span>
+          </button>
+
+          <!-- Toggle Ragu-ragu -->
+          <button id="doubtToggleBtn" onclick="toggleDoubt()" type="button" class="px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer">
+            <span id="doubtIndicatorDot" class="w-3 h-3 rounded-full border-2 border-slate-300 bg-white transition"></span>
+            <span>Ragu-ragu</span>
+          </button>
+
+          <button id="nextBtn" onclick="navigateQuestion(1)" type="button" class="px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1.5 cursor-pointer">
+            <span>Selanjutnya</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Sidebar Navigasi Nomor Soal (4 Kolom di Desktop) -->
+      <aside class="hidden lg:block lg:col-span-4 sticky top-24">
+        <div class="bg-white border border-slate-200/90 rounded-2xl shadow-2xs p-5">
+          <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">Navigasi Nomor Soal</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Klik nomor untuk melompat cepat</p>
+            </div>
+            <span id="desktopProgressText" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+              0 / 40 Terisi
+            </span>
+          </div>
+
+          <div id="desktopNavContainer" class="mt-4"></div>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <!-- ==================== LAYAR HASIL & PEMBAHASAN ==================== -->
+  <section id="resultScreen" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 fade-in">
+    <!-- Kartu Skor Utama -->
+    <div class="bg-white border border-slate-200 rounded-3xl shadow-xs p-6 sm:p-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
+        <div>
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
+            Hasil Simulasi ASAS Ganjil IPA Kelas VIII
+          </span>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900" id="resultStudentName">Siswa Kelas VIII</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Ilmu Pengetahuan Alam (IPA) • Durasi Pengerjaan: <span id="resultTimeSpent" class="font-semibold text-slate-700">00:00</span></p>
+        </div>
+
+        <div class="flex items-center gap-4 bg-slate-50 border border-slate-200/80 px-6 py-4 rounded-2xl">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Nilai Akhir</div>
+            <div id="finalScoreValue" class="text-4xl sm:text-5xl font-extrabold text-emerald-600 tracking-tight">0</div>
+          </div>
+          <div class="h-12 w-px bg-slate-200"></div>
+          <div class="text-xs space-y-1">
+            <div class="font-bold text-slate-800" id="scorePredicate">Predikat: -</div>
+            <div class="text-slate-500">KKTP Sekolah: 75</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistik Benar / Salah / Kosong -->
+      <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/70">
+          <div class="text-xs font-semibold text-emerald-700">Jawaban Benar</div>
+          <div id="statCorrect" class="mt-1 text-2xl font-extrabold text-emerald-700">0</div>
+        </div>
+        <div class="p-4 
